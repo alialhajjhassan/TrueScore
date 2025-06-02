@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
+import com.example.truescore.ui.components.TopBar
 import com.example.truescore.ui.favourites.FavouritesScreen
 import com.example.truescore.ui.home.HomeScreen
 import com.example.truescore.ui.profile.ProfileScreen
@@ -18,6 +19,7 @@ fun MainNavGraph() {
     val bottomNavController = rememberNavController()
 
     Scaffold(
+        topBar = { TopBar() },
         bottomBar = { BottomBar(navController = bottomNavController) }
     ) { padding ->
         NavHost(

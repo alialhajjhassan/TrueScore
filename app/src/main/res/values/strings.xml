@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">TrueScore</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="search">Cerca</string>
+    <string name="calendar">Calendario</string>
+    <string name="leaderboard">Classifica</string>
+    <string name="date_of_birth">Data di nascita</string>
+
+
 </resources>
