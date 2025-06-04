@@ -3,6 +3,7 @@ package com.example.truescore.ui.components
 import DatePickerModal
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
@@ -39,7 +40,7 @@ fun TopBar(
             containerColor = MaterialTheme.colorScheme.primary
         ),
         actions = {
-            TopBarIcon(Icons.Default.Star, stringResource(R.string.leaderboard), onLeaderboardClick)
+            TopBarIcon(Icons.Default.Leaderboard, stringResource(R.string.leaderboard), onLeaderboardClick)
             TopBarIcon(Icons.Default.DateRange, stringResource(R.string.calendar)) {
                 showCalendarDialog.value = true
             }
