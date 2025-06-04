@@ -35,7 +35,8 @@ fun BottomBar(navController: NavController) {
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = Color.Gray,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                    unselectedTextColor = Color.Gray
+                    unselectedTextColor = Color.Gray,
+                    indicatorColor = MaterialTheme.colorScheme.secondary
                 )
             )
         }
