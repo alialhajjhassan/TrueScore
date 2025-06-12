@@ -1,0 +1,84 @@
+{
+  "project_info": {
+    "project_number": "271754268522",
+    "project_id": "truescoreinfo-62274",
+    "storage_bucket": "truescoreinfo-62274.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271754268522:android:8e6dcf887da4c7ce561f13",
+        "android_client_info": {
+          "package_name": "com.example.progetto_definito_24_25"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "271754268522-kb9cn8tf4nk38m8o7l0cuu220arca5jk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.progetto_definito_24_25",
+            "certificate_hash": "e3d0e3a84fee76fdbba9ed719b4d26d09845bc3d"
+          }
+        },
+        {
+          "client_id": "271754268522-i855accd3mshc7er5eh6heatlbj5s5bk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVBSk1jjiXqiozkJP673Nmdjio6bXRegE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "271754268522-i855accd3mshc7er5eh6heatlbj5s5bk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271754268522:android:23b3da7897863b77561f13",
+        "android_client_info": {
+          "package_name": "com.example.truescore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "271754268522-n7kbr8n5pd7logqglrinpkajcqplbcqb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.truescore",
+            "certificate_hash": "e3d0e3a84fee76fdbba9ed719b4d26d09845bc3d"
+          }
+        },
+        {
+          "client_id": "271754268522-i855accd3mshc7er5eh6heatlbj5s5bk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVBSk1jjiXqiozkJP673Nmdjio6bXRegE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "271754268522-i855accd3mshc7er5eh6heatlbj5s5bk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
