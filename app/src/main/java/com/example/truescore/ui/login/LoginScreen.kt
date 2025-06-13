@@ -39,7 +39,7 @@ import com.example.truescore.ui.navigation.Screen
 
 
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(onLoginSuccess: () -> Unit) {
     val context = LocalContext.current
     val signInClient = getGoogleSignInClient(context)
 
@@ -48,10 +48,7 @@ fun LoginScreen(navController: NavController) {
     ) { result ->
         handleSignInResult(result.data,
             onSuccess = { email ->
-                navController.navigate(Screen.Login.route) {
-                    popUpTo(Screen.Home.route) { inclusive = false }
-                    launchSingleTop = true
-                }
+                onLoginSuccess()
             },
             onError = { e ->
                 Log.e("LoginScreen", "Login error", e)
