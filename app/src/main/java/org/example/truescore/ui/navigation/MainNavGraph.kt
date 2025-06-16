@@ -12,9 +12,10 @@ import org.example.truescore.ui.components.TopBar
 import org.example.truescore.ui.favourites.FavouritesScreen
 import org.example.truescore.ui.home.HomeScreen
 import org.example.truescore.ui.profile.ProfileScreen
+ import org.example.truescore.ui.profile.SettingsScreen
 
 @Composable
-fun MainNavGraph() {
+fun MainNavGraph(onSettingsClick: () -> Unit) {
 
     val bottomNavController = rememberNavController()
 
@@ -32,13 +33,17 @@ fun MainNavGraph() {
 
             navigation(startDestination = "profile", route = "profile_root") {
                 composable("profile") {
-                    ProfileScreen(/*onNavigateToPredictions = {
-                        bottomNavController.navigate("profile/my_predictions")
-                    }*/)
+                    ProfileScreen(
+                        onSettingsClick = onSettingsClick
+//                            {
+//                            bottomNavController.navigate("profile/settings")
+//                        }
+                    )
                 }
-                /*composable("profile/my_predictions") {
-                    MyPredictionsScreen(onBack = { bottomNavController.popBackStack() })
-                }*/
+
+//                composable("profile/settings") {
+//                    SettingsScreen(onBack = { bottomNavController.popBackStack() })
+//                }
             }
         }
     }
