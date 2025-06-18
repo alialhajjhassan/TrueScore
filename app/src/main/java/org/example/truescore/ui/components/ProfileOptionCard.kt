@@ -24,9 +24,12 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ProfileOptionCard(
-    icon: ImageVector,
+    icon: ImageVector? = null,
     title: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    textColor: Color = Color.Black,
+    arrowIcon: ImageVector? = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+    iconColor: Color = Color.Gray
 ) {
     Card(
         modifier = Modifier
@@ -41,25 +44,29 @@ fun ProfileOptionCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(16.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = Color.Black,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(18.dp))
+            icon?.let {
+                Icon(
+                    imageVector = it,
+                    contentDescription = title,
+                    tint = Color.Black,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(18.dp))
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.Black,
+                color = textColor,
                 modifier = Modifier.weight(1f)
             )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Vai",
-                tint = Color.Gray,
-                modifier = Modifier.size(24.dp)
-            )
+            arrowIcon?.let {
+                Icon(
+                    imageVector = it,
+                    contentDescription = "Vai",
+                    tint = iconColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 }

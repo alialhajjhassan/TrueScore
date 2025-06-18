@@ -10,3 +10,9 @@ val LobsterFont = FontFamily(
         resId = R.font.lobster_regular,
     )
 )
+
+val Chunkfive = FontFamily(
+    Font(
+        resId = R.font.chunkfive_regular,
+    )
+)
