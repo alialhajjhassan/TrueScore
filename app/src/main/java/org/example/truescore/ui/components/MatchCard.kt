@@ -60,6 +60,13 @@ fun MatchCard(
                         maxLines = 1,
                         modifier = Modifier.align(Alignment.CenterStart)
                     )
+
+                    Text(
+                        text = match.match.scoreHome,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
                 }
 
                 // Center-aligned "vs"
@@ -80,6 +87,13 @@ fun MatchCard(
                         maxLines = 1,
                         modifier = Modifier.align(Alignment.CenterEnd)
                     )
+
+                    Text(
+                        text = match.match.scoreAway,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    )
                 }
             }
 
@@ -88,6 +102,14 @@ fun MatchCard(
 
             Text(
                 text = "Time: ${match.match.time}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = match.match.status,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
@@ -102,7 +124,7 @@ fun MatchCard(
                 enableBetButton = false
             }
 
-            if(alwaysDisabled) {
+            if(alwaysDisabled || match.match.status != "-") {
                enableBetButton =  false
             }
 

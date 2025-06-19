@@ -120,6 +120,19 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                         contentDescription = "Expand Matches",
                                         modifier = Modifier.padding(start = 8.dp)
                                     )
+
+                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                    IconButton(
+                                        onClick = { viewModel.toggleFavourite(team.id) },
+                                        modifier = Modifier.align(Alignment.CenterVertically)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Favorite,
+                                            contentDescription = "Unfavourite",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
                                 }
 
                                 if (expandedCard) {
@@ -136,19 +149,6 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                         }
                                     }
                                 }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            IconButton(
-                                onClick = { viewModel.toggleFavourite(team.id) },
-                                modifier = Modifier.align(Alignment.CenterVertically)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Favorite,
-                                    contentDescription = "Unfavourite",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
                             }
                         }
                     }

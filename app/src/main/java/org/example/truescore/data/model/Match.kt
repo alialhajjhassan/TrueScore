@@ -5,6 +5,8 @@ data class Match(
     val time: String = "",
     val status: String = "",
     val homeTeamId: String = "",
+    val scoreHome: String = "",
+    val scoreAway: String = "",
     val awayTeamId: String = "",
     val leagueId: String = "",
     val countryId: String = ""

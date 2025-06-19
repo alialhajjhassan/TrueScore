@@ -133,6 +133,9 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
 
                 // Clear UI state
                 _betSelections.value = emptyList()
+
+                _alreadyPlacedBets.value = _alreadyPlacedBets.value + confirmed
+
             },
             onError = {
                 // Optionally handle error (e.g., show snackbar)
