@@ -18,14 +18,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
-        FirebaseAuth.getInstance().signOut()
-        getGoogleSignInClient(this).signOut()
+        //FirebaseAuth.getInstance().signOut()
+        //getGoogleSignInClient(this).signOut()
         setContent {
             val isUserLoggedIn = FirebaseAuth.getInstance().currentUser != null
             var loggedIn by remember { mutableStateOf(isUserLoggedIn) }
+
             TrueScoreTheme(dynamicColor = false) {
                 if (loggedIn) {
-                    MainNavGraph()
+                    MainNavGraph(
+                        onLogout = {
+                            FirebaseAuth.getInstance().signOut()
+                            getGoogleSignInClient(this).signOut()
+                            loggedIn = false
+                        }
+                    )
                 } else {
                     LoginScreen(onLoginSuccess = { loggedIn = true })
                     //MainNavGraph()

@@ -45,9 +45,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         handleSignInResult(result.data,
-            onSuccess = { email ->
-                onLoginSuccess()
-            },
+            onSuccess = { onLoginSuccess() }
+            ,
             onError = { e ->
                 Log.e("LoginScreen", "Login error", e)
             }
