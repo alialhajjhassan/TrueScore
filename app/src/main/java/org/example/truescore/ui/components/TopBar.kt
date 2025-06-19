@@ -2,6 +2,8 @@ package org.example.truescore.ui.components
 
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Search
@@ -33,7 +35,7 @@ fun TopBar(
     onLogoutClick: () -> Unit = {}
 ) {
     val showCalendarDialog = remember { mutableStateOf(false) }
-    //val selectedDate = remember { mutableStateOf<Long?>(null) }
+
 
     val datePickerState = rememberDatePickerState()
 

@@ -6,7 +6,9 @@ import android.util.Base64
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
-import org.example.truescore.ui.profile.model.Match
+import org.example.truescore.data.model.BetOption
+import org.example.truescore.ui.profile.model.MatchPrediction
+import org.example.truescore.ui.profile.model.MatchPredictionInfo
 
 class CloudProfileRepository(private val firestore: FirebaseFirestore) {
 
@@ -25,7 +27,7 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             .await()
     }
 
-    suspend fun getMatchesForDate(date: String,userId: String): List<Match> {
+    suspend fun getMatchesForDate(date: String,userId: String): List<MatchPrediction> {
         val snapshot = firestore
             .collection("bets")
             .document(userId)
@@ -34,22 +36,48 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             .collection("selections")
             .get()
             .await()
-
+//
         return snapshot.documents.mapNotNull { doc ->
-            val homeTeamId = doc.getString("homeTeam") ?: return@mapNotNull null
-            val awayTeamId = doc.getString("awayTeam") ?: return@mapNotNull null
+            val homeTeam = doc.getString("homeTeam") ?: return@mapNotNull null
+            val awayTeam = doc.getString("awayTeam") ?: return@mapNotNull null
             val time = doc.getString("time") ?: ""
             val leagueId = doc.getString("leagueId") ?: ""
-            val status = doc.getString("status") ?: ""
-            val countryId = doc.getString("countryId") ?: ""
-            Match(
-                homeTeamId = homeTeamId,
-                awayTeamId = awayTeamId,
-                time = time,
-                status = status,
+            val leagueName = doc.getString("leagueName") ?: ""
+            val selectedStr = doc.getString("selected") ?: ""
+            val selected = BetOption.valueOf(selectedStr)
+            val matchId = doc.getString("matchId") ?: ""
+
+            val matchPrediction = getMatchByDateAndMatchId(date, matchId);
+
+            MatchPrediction(
+                homeTeam = homeTeam,
+                awayTeam = awayTeam,
                 leagueId = leagueId,
-                countryId = countryId)
+                leagueName = leagueName,
+                match = matchPrediction,
+                selected = selected,
+                time = time
+            )
         }
     }
+
+    suspend fun getMatchByDateAndMatchId(date: String, matchId: String): MatchPredictionInfo {
+        val matchRef = firestore
+            .collection("matchDays")
+            .document(date)
+            .collection("matches")
+
+
+        val match = matchRef.whereEqualTo("id", matchId).get().await().documents[0]
+
+        return MatchPredictionInfo(
+            matchId = matchId,
+            scoreHome = match["scoreHome"].toString(),
+            scoreAway = match["scoreAway"].toString(),
+            status = match["status"].toString(),
+            result = match["result"].toString()
+        )
+    }
+
 
 }

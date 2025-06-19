@@ -1,6 +1,6 @@
 package org.example.truescore.data.model
 
-data class BetSelection(
+data class  BetSelection(
     val matchId: String,
     val homeTeam: String,
     val awayTeam: String,

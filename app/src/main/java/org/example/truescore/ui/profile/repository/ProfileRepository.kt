@@ -1,7 +1,7 @@
 package org.example.truescore.ui.profile.repository
 
 import android.graphics.Bitmap
-import org.example.truescore.ui.profile.model.Match
+import org.example.truescore.ui.profile.model.MatchPrediction
 
 class ProfileRepository(
     private val localRepo: LocalProfileRepository,
@@ -28,7 +28,7 @@ class ProfileRepository(
         cloudRepo.saveProfileImage(userId, bitmap)
     }
 
-    suspend fun getMatches(date: String,userId: String): List<Match> {
+    suspend fun getPredictions(date: String,userId: String): List<MatchPrediction> {
         return cloudRepo.getMatchesForDate(date,userId)
     }
 

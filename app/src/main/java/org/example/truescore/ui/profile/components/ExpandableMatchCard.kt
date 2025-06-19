@@ -42,9 +42,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.truescore.R
-import org.example.truescore.ui.profile.model.Match
+import org.example.truescore.ui.profile.model.MatchPrediction
 import kotlin.collections.forEach
 import kotlin.collections.getOrNull
 import kotlin.collections.sortedBy
@@ -58,11 +57,11 @@ import kotlin.to
 fun ExpandableMatchCard(
     leagueLogo: Int,
     leagueName: String,
-    matches: List<Match>,
+    matches: List<MatchPrediction>,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f)
-    var selectedMatch by remember { mutableStateOf<Match?>(null) }
+    var selectedMatch by remember { mutableStateOf<MatchPrediction?>(null) }
 
 
     val teamNames = mapOf(
@@ -127,8 +126,8 @@ fun ExpandableMatchCard(
                         .heightIn(max = 200.dp)
                 ) {
                     items(sortedMatches) { match ->
-                        val homeTeam = teamNames[match.homeTeamId] ?: match.homeTeamId
-                        val awayTeam = teamNames[match.awayTeamId] ?: match.awayTeamId
+                        val homeTeam = teamNames[match.homeTeam] ?: match.homeTeam
+                        val awayTeam = teamNames[match.awayTeam] ?: match.awayTeam
 
                         Row(
                             verticalAlignment = Alignment.Top,
@@ -201,15 +200,15 @@ fun ExpandableMatchCard(
 
 @Composable
 fun BetDialog(
-    selectedmatch: Match,
+    selectedmatch: MatchPrediction,
     teamNames: Map<String, String>,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
     var selected by remember { mutableStateOf<String?>(null) }
 
-    val homeTeam = teamNames[selectedmatch.homeTeamId] ?: selectedmatch.homeTeamId
-    val awayTeam = teamNames[selectedmatch.awayTeamId] ?: selectedmatch.awayTeamId
+    val homeTeam = teamNames[selectedmatch.homeTeam] ?: selectedmatch.homeTeam
+    val awayTeam = teamNames[selectedmatch.awayTeam] ?: selectedmatch.awayTeam
 
     AlertDialog(
         onDismissRequest = onDismiss,
