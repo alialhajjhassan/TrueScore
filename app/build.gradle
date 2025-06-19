@@ -77,9 +77,14 @@ dependencies {
     implementation libs.androidx.room.runtime
     kapt libs.androidx.room.compiler
     implementation libs.androidx.room.ktx
-
     implementation libs.androidx.lifecycle.viewmodel.compose
     implementation libs.androidx.activity.compose.v190
+
+    //firebase
+    implementation libs.firebase.storage.ktx
+    implementation libs.google.firebase.firestore.ktx
+    implementation libs.kotlinx.coroutines.play.services
+
 
 
 }

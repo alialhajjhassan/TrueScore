@@ -4,25 +4,26 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import org.example.truescore.ui.login.LoginScreen
 
 @Composable
-fun AppNavigation() {
-    val rootNavController = rememberNavController()
+fun AppNavigation(isUserLoggedIn: Boolean) {
+    val navController = rememberNavController()
+    val bottomNavController = rememberNavController()
+
     NavHost(
-        navController = rootNavController,
-        startDestination = "main"
+        navController = navController,
+        startDestination = if (isUserLoggedIn) "main" else "login"
     ) {
-        composable("main") {
-            MainNavGraph(
-                onSettingsClick = {
-                    rootNavController.navigate("settings_nav")
+        composable("login") {
+            LoginScreen(onLoginSuccess = {
+                navController.navigate("main") {
+                    popUpTo("login") { inclusive = true }
                 }
-            )
+            })
         }
-        composable("settings_nav") {
-            SettingNavGraph(
-                onBack = { rootNavController.popBackStack() }
-            )
+        composable("main") {
+            MainNavGraph(navController = navController,bottomNavController)
         }
     }
 }

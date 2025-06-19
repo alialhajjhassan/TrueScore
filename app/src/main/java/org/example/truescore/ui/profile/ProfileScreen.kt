@@ -1,5 +1,6 @@
 package org.example.truescore.ui.profile
 
+import android.app.Application
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,8 +55,12 @@ import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
-    onSettingsClick: () -> Unit,
-viewModel: ProfileViewModel = viewModel()
+    onNavigateToPrediction: () -> Unit,
+    onLogout: () -> Unit,
+    userId: String = "userId",
+    viewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModelFactory(LocalContext.current.applicationContext as Application, userId)
+    )
 
 ) {
     val context = LocalContext.current // dentro il composable
@@ -77,7 +82,9 @@ viewModel: ProfileViewModel = viewModel()
             val inputStream = context.contentResolver.openInputStream(uri)
             val bitmap = BitmapFactory.decodeStream(inputStream)
             inputStream?.close()
-            viewModel.setProfileImage(bitmap)
+            if (bitmap != null) {
+                viewModel.setProfileImage(bitmap)
+            }
         }
     }
 
@@ -160,8 +167,12 @@ viewModel: ProfileViewModel = viewModel()
         ProfileOptionCard(
             icon = Icons.Default.SportsSoccer,
             title = "My Predictions",
-            onClick = { /* TODO: naviga a prediction */ }
+            onClick =
+                onNavigateToPrediction
+               // viewModel.printMatchesForDate("2025-06-15") // o data dinamica
+
         )
+
 
 //        ProfileOptionCard(
 //                icon = Icons.Default.Settings,
@@ -171,7 +182,7 @@ viewModel: ProfileViewModel = viewModel()
         Spacer(modifier = Modifier.weight(0.1f))
         ProfileOptionCard(
             title = "LogOut",
-            onClick = {},
+            onClick = onLogout,
             textColor = Color.Red,
             arrowIcon = Icons.AutoMirrored.Filled.Logout,
             iconColor = Color.Red
