@@ -4,18 +4,18 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import org.example.truescore.ui.components.TopBarMain
+import org.example.truescore.ui.components.TopBarPrediction
 import org.example.truescore.ui.favourites.FavouritesScreen
 import org.example.truescore.ui.home.HomeScreen
 import org.example.truescore.ui.profile.PredictionScreenContent
 import org.example.truescore.ui.profile.ProfileScreen
-import androidx.compose.runtime.getValue
-import org.example.truescore.ui.components.TopBarPrediction
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")

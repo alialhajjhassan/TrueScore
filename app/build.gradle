@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.firebase.auth.ktx)
     implementation platform(libs.firebase.bom)
     implementation(libs.firebase.firestore.ktx)
+    implementation libs.androidx.lifecycle.viewmodel.ktx
+    implementation libs.coil.compose
     debugImplementation libs.androidx.ui.tooling
     debugImplementation libs.androidx.ui.test.manifest
     implementation libs.androidx.room.runtime

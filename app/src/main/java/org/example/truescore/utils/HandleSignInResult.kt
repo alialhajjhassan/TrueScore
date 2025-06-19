@@ -9,7 +9,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 
 fun handleSignInResult(
     resultData: Intent?,
-    onSuccess: (String) -> Unit,
+    onSuccess: () -> Unit = {},
     onError: (Exception) -> Unit
 ) {
     val task = GoogleSignIn.getSignedInAccountFromIntent(resultData)
@@ -19,7 +19,7 @@ fun handleSignInResult(
         FirebaseAuth.getInstance().signInWithCredential(credential)
             .addOnCompleteListener { authResult ->
                 if (authResult.isSuccessful) {
-                    onSuccess(account.email ?: "")
+                    onSuccess()
                 } else {
                     onError(authResult.exception ?: Exception("Firebase auth failed"))
                 }

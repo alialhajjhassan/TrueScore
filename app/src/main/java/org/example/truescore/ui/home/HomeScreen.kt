@@ -1,20 +1,131 @@
 package org.example.truescore.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.auth.FirebaseAuth
+import org.example.truescore.domain.state.MatchUiState
+import org.example.truescore.ui.components.CountrySelectorRow
+import org.example.truescore.ui.components.LeagueWithMatchesSection
+import org.example.truescore.ui.components.SchedaCartIconWithDialog
+import java.time.LocalDate
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(selectedDate: LocalDate) {
+    val viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory())
 
-    Box(modifier =
-        Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center) {
-        Text("Home Screen")
+    val countryState by viewModel.countryState.collectAsState()
+    val leagueState by viewModel.leagueState.collectAsState()
+    val matchUiStates by viewModel.matchStateMap.collectAsState()
+    val selectedCountryId by viewModel.selectedCountryId.collectAsState()
+    val betSelections by viewModel.betSelections.collectAsState()
+    val alreadyPlacedBets by viewModel.alreadyPlacedBets.collectAsState()
+
+
+    val user = FirebaseAuth.getInstance().currentUser
+
+    var expandedLeagues by remember { mutableStateOf(setOf<String>()) }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadCountries()
     }
+
+    LaunchedEffect(selectedCountryId) {
+        expandedLeagues = emptySet()
+        selectedCountryId?.let { viewModel.loadLeaguesForCountry(it) }
+    }
+
+    LaunchedEffect(user?.email, selectedDate) {
+        user?.email?.let {
+            viewModel.loadUserBets(it, selectedDate)
+        }
+    }
+
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+
+        Spacer(Modifier.height(16.dp))
+
+        // Country Selector
+        when (countryState) {
+            is MatchUiState.Loading -> CircularProgressIndicator()
+            is MatchUiState.Error -> Text("Error: ${(countryState as MatchUiState.Error).message}")
+            is MatchUiState.Success -> {
+                val countries = (countryState as MatchUiState.Success).data
+                CountrySelectorRow(
+                    countries = countries,
+                    selectedCountryId = selectedCountryId,
+                    onCountrySelected = { viewModel.selectCountry(it.id) }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        // League and Matches using the new component
+        when (leagueState) {
+            is MatchUiState.Loading -> CircularProgressIndicator()
+            is MatchUiState.Error -> Text("Error: ${(leagueState as MatchUiState.Error).message}")
+            is MatchUiState.Success -> {
+                val leagues = (leagueState as MatchUiState.Success).data
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(leagues, key = { it.id }) { league ->
+                        LeagueWithMatchesSection(
+                            league = league,
+                            matchState = matchUiStates[league.id],
+                            selectedDate = selectedDate.toString(),
+                            expanded = expandedLeagues.contains(league.id),
+                            onToggleExpand = {
+                                expandedLeagues = if (expandedLeagues.contains(league.id)) {
+                                    expandedLeagues - league.id
+                                } else {
+                                    expandedLeagues + league.id
+                                }
+                            },
+                            onLoadMatches = { l, date ->
+                                viewModel.loadMatchesForLeague(l.countryId, l.id, date)
+                            },
+                            onClearMatches = { leagueId ->
+                                viewModel.clearMatchState(leagueId)
+                            },
+                            betSelections = betSelections,
+                            onBetSelected = { match, selected ->
+                                viewModel.toggleBetSelection(match, selected)
+                            },
+                            alreadyPlacedBets = alreadyPlacedBets
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // Scheda dialog cart
+    SchedaCartIconWithDialog(
+        selections = betSelections,
+        onConfirm = {
+            user?.email?.let {
+                viewModel.confirmBets(it, selectedDate)
+            }
+        }
+    )
 }
+

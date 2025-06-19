@@ -11,17 +11,17 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.ui.navigation.AppNavigation
 import org.example.truescore.ui.theme.TrueScoreTheme
-import org.example.truescore.utils.getGoogleSignInClient
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
-        FirebaseAuth.getInstance().signOut()
-        getGoogleSignInClient(this).signOut()
+        //FirebaseAuth.getInstance().signOut()
+        //getGoogleSignInClient(this).signOut()
         setContent {
             val isUserLoggedIn = FirebaseAuth.getInstance().currentUser != null
             var loggedIn by remember { mutableStateOf(isUserLoggedIn) }
+
             TrueScoreTheme(dynamicColor = false) {
                 AppNavigation(isUserLoggedIn)
             }

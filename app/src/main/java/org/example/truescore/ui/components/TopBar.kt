@@ -1,9 +1,7 @@
 package org.example.truescore.ui.components
 
 
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Search
@@ -23,13 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import org.example.truescore.R
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBarMain(
-    onClick: (() -> Unit)? = null,
-    //onDateSelected: (Long) -> Unit = {}, //TODO: da implementare quando la data selezionata viene gestita
-    onLeaderboardClick: () -> Unit = {}
+fun TopBar(
+    onDateSelected: (LocalDate) -> Unit,
+    onLeaderboardClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {}
 ) {
     val showCalendarDialog = remember { mutableStateOf(false) }
     //val selectedDate = remember { mutableStateOf<Long?>(null) }
@@ -53,7 +54,9 @@ fun TopBarMain(
             TopBarIcon(Icons.Default.DateRange, stringResource(R.string.calendar)) {
                 showCalendarDialog.value = true
             }
-          //  TopBarIcon(Icons.Default.Search, stringResource(R.string.search), onSearchClick)
+            //TopBarIcon(Icons.Default.Search, stringResource(R.string.search), onSearchClick)
+            TopBarIcon(Icons.AutoMirrored.Filled.Logout, "Logout", onLogoutClick)
+
         }
     )
 
@@ -61,7 +64,14 @@ fun TopBarMain(
         DatePickerModal(
             datePickerState = datePickerState,
             onDismiss = {
-                showCalendarDialog.value = false }
+                showCalendarDialog.value = false
+                datePickerState.selectedDateMillis?.let { millis ->
+                    val localDate = Instant.ofEpochMilli(millis)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate()
+                    onDateSelected(localDate)
+                }
+            }
         )
     }
 }

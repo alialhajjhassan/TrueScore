@@ -1,0 +1,139 @@
+package org.example.truescore.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.example.truescore.data.model.BetOption
+import org.example.truescore.data.model.BetSelection
+import org.example.truescore.data.model.FullMatch
+
+@Composable
+fun MatchCard(
+    match: FullMatch,
+    selectedBet: BetOption? = null,
+    onBetSelected: (BetOption) -> Unit = {},
+    alreadyPlacedBets: List<BetSelection>,
+    alwaysDisabled: Boolean = false
+) {
+    val maxNameLength = 12
+
+    val homeName = if (match.homeTeam.teamName.length > maxNameLength)
+        match.homeTeam.abbreviatedName
+    else match.homeTeam.teamName
+
+    val awayName = if (match.awayTeam.teamName.length > maxNameLength)
+        match.awayTeam.abbreviatedName
+    else match.awayTeam.teamName
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+
+            // Row with equally distributed names and "vs"
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Left-aligned home team
+                Box(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = homeName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    )
+
+                    Text(
+                        text = match.match.scoreHome,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
+
+                // Center-aligned "vs"
+                Box(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "vs",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                // Right-aligned away team
+                Box(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = awayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+
+                    Text(
+                        text = match.match.scoreAway,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    )
+                }
+            }
+
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Time: ${match.match.time}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = match.match.status,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val alreadyBet = alreadyPlacedBets.find { it.matchId == match.match.id }
+            var selBet = selectedBet
+            var enableBetButton = true
+            if(selBet == null && alreadyBet != null) {
+                selBet = alreadyBet.selected
+                enableBetButton = false
+            }
+
+            if(alwaysDisabled || match.match.status != "-") {
+               enableBetButton =  false
+            }
+
+            MatchBetRow(
+                matchId = match.match.id,
+                selectedBet = selBet,
+                onBetSelected = onBetSelected,
+                enableBetButton = enableBetButton
+            )
+        }
+    }
+}
