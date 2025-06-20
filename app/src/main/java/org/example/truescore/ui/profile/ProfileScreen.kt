@@ -27,14 +27,21 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +57,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import org.example.truescore.R
 import org.example.truescore.ui.components.ProfileOptionCard
+import org.example.truescore.ui.components.Switch
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 
 
@@ -57,36 +65,39 @@ import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 fun ProfileScreen(
     onNavigateToPrediction: () -> Unit,
     onLogout: () -> Unit,
-    userId: String = "userId",
-    viewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(LocalContext.current.applicationContext as Application, userId)
-    )
+    userId: String = "userId"
 
 ) {
+
+    val viewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModelFactory(
+            LocalContext.current.applicationContext as Application,
+            userId
+        )
+    )
     val context = LocalContext.current // dentro il composable
+
     // Altezza disponibile dello schermo in dp
     val screenHeight = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp()
     }
     val profileImage by viewModel.profileImage.collectAsState()
 
-    val account =  GoogleSignIn.getLastSignedInAccount(context)
+    val account = GoogleSignIn.getLastSignedInAccount(context)
+    val email = account?.email ?: return
     val userName = account?.displayName ?: account?.email ?: "User"
     //TODO:  INANZITUTTO  DOBBIAMO SALVARE LA MAIL DOPO IL LOGIN (HOMESCREENVIEWMODEL) E SALVARE
     // LA FOTO DEL PROFILO NEL DATABASE CON LA MAIL DELL'UTENTE
 
+    var currentUsername by remember { mutableStateOf<String?>(null) }
 
-    // Launcher per aprire il picker di immagini
-        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let {
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val bitmap = BitmapFactory.decodeStream(inputStream)
-            inputStream?.close()
-            if (bitmap != null) {
-                viewModel.setProfileImage(bitmap)
-            }
+    LaunchedEffect(email) {
+        viewModel.getUser(email) { user ->
+            currentUsername = user?.username
         }
     }
+    var showDialog by remember { mutableStateOf(false) }
+    var newUsername by remember { mutableStateOf("") }
 
 
     Column(
@@ -100,11 +111,16 @@ fun ProfileScreen(
                 .padding(top = 16.dp),
             horizontalArrangement = Arrangement.Center
         ) {
-                Text(
-                    text = "Hi, $userName",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            Text(
+                text = "Hi " + (
+                        currentUsername
+                            ?: account.displayName
+                            ?: account.email
+                            ?: "User"
+                        ),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
 
         }
 
@@ -122,16 +138,19 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxSize()
             )
             Button(
-                onClick = {  launcher.launch("image/*") },
+                onClick = {
+                    newUsername = currentUsername ?: ""
+                    showDialog = true
+                },
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.padding(top = 300.dp),
-                border = BorderStroke(1.dp, Color(MaterialTheme.colorScheme.primary.value)), // blu
+                border = BorderStroke(1.dp, Color(MaterialTheme.colorScheme.primary.value)),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.background,
-                    contentColor = Color(MaterialTheme.colorScheme.primary.value) // blu testo
+                    contentColor = Color(MaterialTheme.colorScheme.primary.value)
                 )
             ) {
-                Text("Cambia l'immagine del profilo")
+                Text("Change Your name")
             }
 
             //  Icona pallone come foto profilo
@@ -169,16 +188,28 @@ fun ProfileScreen(
             title = "My Predictions",
             onClick =
                 onNavigateToPrediction
-               // viewModel.printMatchesForDate("2025-06-15") // o data dinamica
+            // viewModel.printMatchesForDate("2025-06-15") // o data dinamica
 
         )
 
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Dark Mode",
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.Gray
+            )
+            Switch()
+        }
 
-//        ProfileOptionCard(
-//                icon = Icons.Default.Settings,
-//                title = "Settings",
-//                onClick = onSettingsClick
-//            )
+//        Spacer(modifier = Modifier.height(24.dp))
+
         Spacer(modifier = Modifier.weight(0.1f))
         ProfileOptionCard(
             title = "LogOut",
@@ -189,6 +220,7 @@ fun ProfileScreen(
 
         )
 
+
         ProfileOptionCard(
             title = "Eliminate Account",
             onClick = {},
@@ -197,8 +229,37 @@ fun ProfileScreen(
             iconColor = Color.Red
 
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
+    }
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Change Username") },
+            text = {
+                OutlinedTextField(
+                    value = newUsername,
+                    onValueChange = { newUsername = it },
+                    label = { Text("New username") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.updateUsername(email, newUsername)
+                    currentUsername = newUsername
+                    showDialog = false
+                }) {
+                    Text("Confirm")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

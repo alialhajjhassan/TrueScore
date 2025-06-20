@@ -95,9 +95,12 @@ fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBarPrediction(
+    onDateSelected: (LocalDate) -> Unit,
     title: String,
     onBackClick: () -> Unit
 ) {
+    val showCalendarDialog = remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState()
     TopAppBar(
         title = {
             Text(
@@ -115,9 +118,35 @@ fun TopBarPrediction(
                 )
             }
         },
+        actions = {
+            TopBarIcon(
+                icon = Icons.Default.Leaderboard,
+                contentDesc = "Leaderboard",
+                onClick = {}
+            )
+            TopBarIcon(
+                icon = Icons.Default.DateRange,
+                contentDesc = "Calendar",
+                onClick = { showCalendarDialog.value = true }
+            )
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primary
         )
     )
+    if (showCalendarDialog.value) {
+        DatePickerModal(
+            datePickerState = datePickerState,
+            onDismiss = {
+                showCalendarDialog.value = false
+                datePickerState.selectedDateMillis?.let { millis ->
+                    val localDate = Instant.ofEpochMilli(millis)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate()
+                    onDateSelected(localDate)
+                }
+            }
+        )
+    }
 }
 

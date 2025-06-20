@@ -1,5 +1,6 @@
 package org.example.truescore.ui.login
 
+import android.app.Application
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,18 +36,27 @@ import androidx.compose.ui.unit.sp
 import org.example.truescore.utils.getGoogleSignInClient
 import org.example.truescore.utils.handleSignInResult
 import org.example.truescore.R
+import org.example.truescore.ui.login.loginviewmodel.LoginViewModel
 
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
     val context = LocalContext.current
     val signInClient = getGoogleSignInClient(context)
+    val viewModel = remember { LoginViewModel(context.applicationContext as Application) }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         handleSignInResult(result.data,
-            onSuccess = { onLoginSuccess() }
+            onSuccess = {
+                    account ->
+                val email = account.email
+                val displayName = account.displayName
+                if (email != null) {
+                    viewModel.onLoginSuccess(email,displayName)
+                }
+                onLoginSuccess() }
             ,
             onError = { e ->
                 Log.e("LoginScreen", "Login error", e)

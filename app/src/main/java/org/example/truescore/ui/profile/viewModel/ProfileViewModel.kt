@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.example.truescore.R
+import org.example.truescore.data.entity.UserEntity
 import org.example.truescore.ui.profile.database.AppDatabase
 import org.example.truescore.ui.profile.model.LeagueGroupPrediction
 import org.example.truescore.ui.profile.model.MatchPrediction
@@ -70,6 +71,18 @@ class ProfileViewModel(application: Application, userId: String) : AndroidViewMo
         }
     }
 
+    fun updateUsername(email: String, username: String) {
+        viewModelScope.launch {
+            repository.updateUsername(email, username)
+        }
+    }
+
+    fun getUser(email: String, onResult: (UserEntity?) -> Unit) {
+        viewModelScope.launch {
+            val user = repository.getUser(email)
+            onResult(user)
+        }
+    }
 
 
 }

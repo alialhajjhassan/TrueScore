@@ -1,6 +1,7 @@
 package org.example.truescore.ui.profile.repository
 
 import android.graphics.Bitmap
+import org.example.truescore.data.entity.UserEntity
 import org.example.truescore.ui.profile.model.MatchPrediction
 
 class ProfileRepository(
@@ -30,6 +31,16 @@ class ProfileRepository(
 
     suspend fun getPredictions(date: String,userId: String): List<MatchPrediction> {
         return cloudRepo.getMatchesForDate(date,userId)
+    }
+
+    suspend fun updateUsername(email: String, username: String) {
+        localRepo.updateUsername(email, username)
+        cloudRepo.updateUsername(email, username)
+    }
+
+    suspend fun getUser(email: String): UserEntity? {
+        return localRepo.getUser(email)
+        // check cloud repo e poi local repo
     }
 
 }

@@ -11,6 +11,7 @@ import org.example.truescore.ui.profile.model.MatchPrediction
 import org.example.truescore.ui.profile.model.MatchPredictionInfo
 
 class CloudProfileRepository(private val firestore: FirebaseFirestore) {
+    private val usernamesCollection = firestore.collection("usernames")
 
     suspend fun getProfileImage(userId: String): Bitmap? {
         val doc = firestore.collection("users").document(userId).get().await()
@@ -46,7 +47,9 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             val selectedStr = doc.getString("selected") ?: ""
             val selected = BetOption.valueOf(selectedStr)
             val matchId = doc.getString("matchId") ?: ""
+            val result = doc.getString("result") ?: ""
 
+            //TODO:CHECK RESULT FIELD IN matchPrediction
             val matchPrediction = getMatchByDateAndMatchId(date, matchId);
 
             MatchPrediction(
@@ -56,7 +59,8 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
                 leagueName = leagueName,
                 match = matchPrediction,
                 selected = selected,
-                time = time
+                time = time,
+                result = result
             )
         }
     }
@@ -79,5 +83,19 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
         )
     }
 
+    suspend fun updateUsername(email: String, username: String) {
+        val data = hashMapOf(
+            "email" to email,
+            "username" to username
+        )
 
+        try {
+            usernamesCollection
+                .document(email)
+                .set(data)
+                .await()
+        } catch (e: Exception) {
+            println("Errore nel salvataggio su Firestore: ${e.message}")
+        }
+    }
 }

@@ -53,6 +53,7 @@ fun MainNavGraph(
                     onLogoutClick = onLogout
                 )
                 "prediction" -> TopBarPrediction(
+                    onDateSelected = {newDate -> selectedDate = newDate},
                     title = "Settings",
                     onBackClick = { bottomNavController.popBackStack() }
                 )
@@ -81,7 +82,9 @@ fun MainNavGraph(
                 )
             }
             composable("prediction") {
-                PredictionScreenContent(navController = bottomNavController)
+                PredictionScreenContent(
+                    navController = bottomNavController,selectedDate.toString(),
+                            modifier = Modifier.padding(paddingValues))
             }
         }
     }
