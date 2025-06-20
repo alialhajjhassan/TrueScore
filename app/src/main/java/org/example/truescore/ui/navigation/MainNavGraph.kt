@@ -15,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.google.firebase.auth.FirebaseAuth
+import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.components.TopBar
 import org.example.truescore.ui.components.TopBarPrediction
 import org.example.truescore.ui.favourites.FavouritesScreen
@@ -35,6 +36,14 @@ fun MainNavGraph(
     val contexts = LocalContext.current
     val bottomBarScreens = listOf(Screen.Home.route, Screen.Favourites.route, Screen.Profile.route)
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var showLeaderboard by remember { mutableStateOf(false) }
+
+    if (showLeaderboard) {
+        LeaderboardDialog(
+            onDismiss = { showLeaderboard = false }
+        )
+    }
+
     Scaffold(
         bottomBar = {
             val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
@@ -49,7 +58,7 @@ fun MainNavGraph(
             when (navBackStackEntry?.destination?.route) {
                 "home", "favourites", "profile" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
-                    onLeaderboardClick = { },
+                    onLeaderboardClick = { showLeaderboard = true },
                     onLogoutClick = onLogout
                 )
                 "prediction" -> TopBarPrediction(

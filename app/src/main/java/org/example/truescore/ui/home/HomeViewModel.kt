@@ -97,7 +97,7 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
         _matchStateMap.update { it - leagueId }
     }
 
-    fun toggleBetSelection(match: FullMatch, selected: BetOption) {
+    /*fun toggleBetSelection(match: FullMatch, selected: BetOption) {
         _betSelections.update { current ->
             val existing = current.find { it.matchId == match.match.id }
             if (existing?.selected == selected) {
@@ -113,9 +113,32 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
                 )
             }
         }
-    }
+    }*/
 
-    fun confirmBets(userEmail: String, selectedDate: LocalDate) {
+     /** now carries its date so we never lose “which day” */
+    fun toggleBetSelection(match: FullMatch, selected: BetOption, date: String) {
+        _betSelections.update { current ->
+           // look only at this match+date
+          val existing = current.find { it.matchId == match.match.id && it.date == date }
+            val withoutThis = current.filterNot { it.matchId == match.match.id && it.date == date }
+             if (existing?.selected == selected) {
+               // un-select
+            withoutThis
+                } else {
+               withoutThis + BetSelection(
+                    matchId   = match.match.id,
+                  homeTeam  = match.homeTeam.abbreviatedName,
+                 awayTeam  = match.awayTeam.abbreviatedName,
+                    league    = match.league,
+                   time      = match.match.time,
+                  date      = date,
+                  selected  = selected
+               )
+              }
+            }
+       }
+
+    /*fun confirmBets(userEmail: String, selectedDate: LocalDate) {
         val confirmed = betSelections.value
         if (confirmed.isEmpty()) return
 
@@ -141,7 +164,35 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
                 // Optionally handle error (e.g., show snackbar)
             }
         )
-    }
+    }*/
+
+    fun confirmBets(userEmail: String) {
+     // nothing to do if no bets at all
+       val all = betSelections.value
+      if (all.isEmpty()) return
+     // group by the date each BetSelection carries
+     val byDate: Map<String, List<BetSelection>> = all.groupBy { it.date }
+
+   // for each day, push its own batch
+      byDate.forEach { (date, betsForThatDay) ->
+          repository.saveUserBets(
+             userEmail = userEmail,
+             date      = date,
+            bets      = betsForThatDay,
+              onComplete = {
+                // once saved, mark as placed …
+               val updatedIds = _alreadyBetMatchIds.value.toMutableSet()
+            updatedIds.addAll(betsForThatDay.map { it.matchId })
+            _alreadyBetMatchIds.value = updatedIds
+             _alreadyPlacedBets.value += betsForThatDay
+               },
+                onError = { /* … */ }
+                    )
+           }
+
+         // clear the UI selections entirely once saved
+      _betSelections.value = emptyList()
+        }
 
     fun loadUserBets(userEmail: String, selectedDate: LocalDate) {
         viewModelScope.launch {
