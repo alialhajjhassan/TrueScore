@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +23,7 @@ import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.CountrySelectorRow
 import org.example.truescore.ui.components.LeagueWithMatchesSection
+import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.SchedaCartIconWithDialog
 import java.time.LocalDate
 
@@ -66,7 +66,7 @@ fun HomeScreen(selectedDate: LocalDate) {
 
         // Country Selector
         when (countryState) {
-            is MatchUiState.Loading -> CircularProgressIndicator()
+            is MatchUiState.Loading -> LoadingSpinner()
             is MatchUiState.Error -> Text("Error: ${(countryState as MatchUiState.Error).message}")
             is MatchUiState.Success -> {
                 val countries = (countryState as MatchUiState.Success).data
@@ -82,7 +82,7 @@ fun HomeScreen(selectedDate: LocalDate) {
 
         // League and Matches using the new component
         when (leagueState) {
-            is MatchUiState.Loading -> CircularProgressIndicator()
+            is MatchUiState.Loading -> LoadingSpinner()
             is MatchUiState.Error -> Text("Error: ${(leagueState as MatchUiState.Error).message}")
             is MatchUiState.Success -> {
                 val leagues = (leagueState as MatchUiState.Success).data

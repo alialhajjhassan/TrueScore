@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.example.truescore.data.model.BetSelection
@@ -13,6 +14,7 @@ import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.Team
 import org.example.truescore.data.repository.FavouriteRepository
 import org.example.truescore.data.repository.MatchRepository
+import org.example.truescore.domain.state.MatchUiState
 import java.time.LocalDate
 
 class FavouriteViewModel(private val repo: FavouriteRepository, private val matchRepository: MatchRepository, private val userEmail: String) : ViewModel() {
@@ -23,14 +25,14 @@ class FavouriteViewModel(private val repo: FavouriteRepository, private val matc
     val searchResults: StateFlow<List<Team>> = repo.searchTeamsStream(_searchQuery)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(300), emptyList())
 
-    private val _favourites = MutableStateFlow<List<Team>>(emptyList())
-    val favourites = _favourites.asStateFlow()
+    private val _favourites = MutableStateFlow<MatchUiState<List<Team>>>(MatchUiState.Loading)
+    val favourites: StateFlow<MatchUiState<List<Team>>> = _favourites.asStateFlow()
 
     private val _alreadyPlacedBets = MutableStateFlow<List<BetSelection>>(emptyList())
     val alreadyPlacedBets: StateFlow<List<BetSelection>> = _alreadyPlacedBets
 
-    private val _fullMatches = MutableStateFlow<List<FullMatch>>(emptyList())
-    val fullMatches: StateFlow<List<FullMatch>> = _fullMatches.asStateFlow()
+    private val _fullMatches = MutableStateFlow<MatchUiState<List<FullMatch>>>(MatchUiState.Loading)
+    val fullMatches: StateFlow<MatchUiState<List<FullMatch>>> = _fullMatches.asStateFlow()
 
 
     init {
@@ -50,8 +52,14 @@ class FavouriteViewModel(private val repo: FavouriteRepository, private val matc
 
     fun refreshFavourites() {
         viewModelScope.launch {
-            repo.getFavouriteTeamsFlow(userEmail)
-                .collect { _favourites.value = it }
+            _favourites.value = MatchUiState.Loading
+            try {
+                repo.getFavouriteTeamsFlow(userEmail).collectLatest { result ->
+                    _favourites.value = MatchUiState.Success(result)
+                }
+            } catch (e: Exception) {
+                _favourites.value = MatchUiState.Error(e.message ?: "Failed to load favourites")
+            }
         }
     }
 
@@ -64,10 +72,18 @@ class FavouriteViewModel(private val repo: FavouriteRepository, private val matc
 
     fun getFullMatchesByTeamAndDateFlow(teamId: String, date: String) {
         viewModelScope.launch {
-            val result = matchRepository.getFullMatchesByTeamAndDate(teamId, date.toString())
-            _fullMatches.value = result
+            _fullMatches.value  = MatchUiState.Loading
+            try {
+                val result = matchRepository.getFullMatchesByTeamAndDate(teamId, date.toString())
+
+                _fullMatches.value = MatchUiState.Success(result)
+
+            } catch (e: Exception) {
+                _fullMatches.value = MatchUiState.Error(
+                    e.message ?: ("Failed to load matches for a favourite team with id $teamId")
+                )
+            }
         }
     }
-
 
 }
