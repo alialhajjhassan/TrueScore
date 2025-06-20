@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 import org.example.truescore.data.model.BetSelection
 import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.Team
-import org.example.truescore.data.repository.FavouriteRepository
 import org.example.truescore.data.repository.MatchRepository
 import org.example.truescore.domain.state.MatchUiState
 import java.time.LocalDate

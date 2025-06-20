@@ -1,4 +1,4 @@
-package org.example.truescore.data.repository
+package org.example.truescore.ui.favourites
 
 import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
