@@ -108,7 +108,8 @@ fun HomeScreen(selectedDate: LocalDate) {
                             },
                             betSelections = betSelections,
                             onBetSelected = { match, selected ->
-                                viewModel.toggleBetSelection(match, selected)
+                                //viewModel.toggleBetSelection(match, selected)
+                                viewModel.toggleBetSelection(match, selected, selectedDate.toString())
                             },
                             alreadyPlacedBets = alreadyPlacedBets
                         )
@@ -123,7 +124,7 @@ fun HomeScreen(selectedDate: LocalDate) {
         selections = betSelections,
         onConfirm = {
             user?.email?.let {
-                viewModel.confirmBets(it, selectedDate)
+                viewModel.confirmBets(it)
             }
         }
     )

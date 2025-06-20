@@ -197,6 +197,7 @@ class MatchRepository(private val db: FirebaseFirestore) {
                 awayTeam = data["awayTeam"] as? String ?: "",
                 league = league,
                 time = data["time"] as? String ?: "",
+                date = data["date"] as? String ?: "",
                 selected = BetOption.valueOf(data["selected"] as? String ?: ""),
                 result = (data["result"] as? String)?.let { BetOption.valueOf(it) }
             )

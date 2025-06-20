@@ -6,6 +6,7 @@ data class  BetSelection(
     val awayTeam: String,
     val league: League,
     val time: String,
+    val date: String,
     val selected: BetOption,
     val result: BetOption? = null // null means not completed yet
 )

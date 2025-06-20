@@ -3,8 +3,14 @@ package org.example.truescore.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -15,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,7 +36,7 @@ fun SchedaDialog(
 ) {
     val groupedByLeague = selections.groupBy { it.league }
 
-    AlertDialog(
+    /*AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Button(onClick = onConfirm, enabled = selections.isNotEmpty()) {
@@ -82,7 +89,90 @@ fun SchedaDialog(
                 }
             }
         }
+    )*/
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(onClick = onConfirm, enabled = selections.isNotEmpty()) {
+                Text("Confirm")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close")
+            }
+        },
+        title = { Text("Your Bets") },
+        text = {
+            // snapshot your map as a list of entries (so Compose won't re-evaluate the map on every recomposition)
+            val leagueEntries = remember(groupedByLeague) {
+                groupedByLeague.entries.toList()
+            }
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Each entry is a Map.Entry<League, List<BetSelection>>
+                items (
+                    items = leagueEntries,
+                    key = { it.key.id }          // use league.id as a stable key
+                ) { entry ->
+                    val league = entry.key
+                    val bets = entry.value
+
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        elevation = CardDefaults.cardElevation(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = league.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                            bets.forEach { bet ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 6.dp, horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                    ) {
+                                        Text(
+                                            text = "${bet.homeTeam} vs ${bet.awayTeam}",
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(
+                                            text = "${bet.date} • ${bet.time}",
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        )
+                                    }
+
+                                    Spacer(Modifier.width(12.dp))
+
+                                    BetChip(bet.selected)
+                                }
+
+                            }
+                        }
+                    }
+                }
+            }
+        }
     )
+
+
 }
 
 @Composable
