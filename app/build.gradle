@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    id 'kotlin-kapt'
 }
 
 android {
@@ -75,4 +76,17 @@ dependencies {
     implementation libs.coil.compose
     debugImplementation libs.androidx.ui.tooling
     debugImplementation libs.androidx.ui.test.manifest
+    implementation libs.androidx.room.runtime
+    kapt libs.androidx.room.compiler
+    implementation libs.androidx.room.ktx
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.activity.compose.v190
+
+    //firebase
+    implementation libs.firebase.storage.ktx
+    implementation libs.google.firebase.firestore.ktx
+    implementation libs.kotlinx.coroutines.play.services
+
+
+
 }

@@ -7,12 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import org.example.truescore.utils.getGoogleSignInClient
-import org.example.truescore.ui.login.LoginScreen
-import org.example.truescore.ui.navigation.MainNavGraph
-import org.example.truescore.ui.theme.TrueScoreTheme
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import org.example.truescore.ui.navigation.AppNavigation
+import org.example.truescore.ui.theme.TrueScoreTheme
+import org.example.truescore.utils.getGoogleSignInClient
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,18 +24,11 @@ class MainActivity : ComponentActivity() {
             var loggedIn by remember { mutableStateOf(isUserLoggedIn) }
 
             TrueScoreTheme(dynamicColor = false) {
-                if (loggedIn) {
-                    MainNavGraph(
-                        onLogout = {
-                            FirebaseAuth.getInstance().signOut()
-                            getGoogleSignInClient(this).signOut()
-                            loggedIn = false
-                        }
-                    )
-                } else {
-                    LoginScreen(onLoginSuccess = { loggedIn = true })
-                    //MainNavGraph()
-                }
+                AppNavigation(loggedIn, onLogout = {
+                    FirebaseAuth.getInstance().signOut()
+                    getGoogleSignInClient(this).signOut()
+                    loggedIn = false
+                })
             }
         }
     }

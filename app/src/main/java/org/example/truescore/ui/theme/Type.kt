@@ -23,14 +23,14 @@ val Typography = Typography(
         fontSize = 26.sp,
         fontWeight = FontWeight.Bold,
         color = Color.White
-    )
-    /*,
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = Chunkfive,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 30.sp,
+        color = GreenPrimary,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     )
-    */
+
 )
