@@ -10,24 +10,8 @@ class ProfileRepository(
     private val userId: String
 ) {
 
-    suspend fun getProfileImage(): Bitmap? {
-        // Provo prima locale
-        val localImage = localRepo.getProfileImage()
-        if (localImage != null) return localImage
 
-        // Se non c’è locale, scarico da cloud e salvo localmente
-        val cloudImage = cloudRepo.getProfileImage(userId)
-        cloudImage?.let {
-            localRepo.saveProfileImage(it)
-        }
-        return cloudImage
-    }
 
-    suspend fun saveProfileImage(bitmap: Bitmap) {
-        // Salvo locale e cloud in parallelo
-        localRepo.saveProfileImage(bitmap)
-        cloudRepo.saveProfileImage(userId, bitmap)
-    }
 
     suspend fun getPredictions(date: String,userId: String): List<MatchPrediction> {
         return cloudRepo.getMatchesForDate(date,userId)
@@ -35,12 +19,33 @@ class ProfileRepository(
 
     suspend fun updateUsername(email: String, username: String) {
         localRepo.updateUsername(email, username)
-        cloudRepo.updateUsername(email, username)
+        try {
+            cloudRepo.updateUsername(email, username)
+        } catch (e: Exception) {
+        }
     }
 
     suspend fun getUser(email: String): UserEntity? {
         return localRepo.getUser(email)
         // check cloud repo e poi local repo
     }
+
+    suspend fun loadUsername(email: String): String? {
+        return try {
+            val user = cloudRepo.getUserFromFirebase(email)
+            if (user != null) {
+                localRepo.updateUsername(user.email, user.username)
+                user.username
+            } else {
+                localRepo.getUserFromRoom(email)?.username
+            }
+        } catch (e: Exception) {
+            // fallback locale
+            localRepo.getUserFromRoom(email)?.username
+        }
+    }
+
+
+
 
 }

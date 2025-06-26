@@ -32,6 +32,7 @@ import java.time.ZoneId
 fun TopBar(
     onDateSelected: (LocalDate) -> Unit,
     onLeaderboardClick: () -> Unit = {},
+    showCalendarIcon: Boolean = false,
     onLogoutClick: () -> Unit = {}
 ) {
     val showCalendarDialog = remember { mutableStateOf(false) }
@@ -53,8 +54,11 @@ fun TopBar(
         ),
         actions = {
             TopBarIcon(Icons.Default.Leaderboard, stringResource(R.string.leaderboard), onLeaderboardClick)
-            TopBarIcon(Icons.Default.DateRange, stringResource(R.string.calendar)) {
-                showCalendarDialog.value = true
+
+            if (showCalendarIcon) {
+                TopBarIcon(Icons.Default.DateRange, stringResource(R.string.calendar)) {
+                    showCalendarDialog.value = true
+                }
             }
             //TopBarIcon(Icons.Default.Search, stringResource(R.string.search), onSearchClick)
             TopBarIcon(Icons.AutoMirrored.Filled.Logout, "Logout", onLogoutClick)
@@ -88,8 +92,6 @@ fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
         )
     }
 }
-
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)

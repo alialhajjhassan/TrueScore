@@ -9,26 +9,15 @@ import kotlinx.coroutines.tasks.await
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.ui.profile.model.MatchPrediction
 import org.example.truescore.ui.profile.model.MatchPredictionInfo
+import org.example.truescore.ui.profile.model.UserAuth
 
 class CloudProfileRepository(private val firestore: FirebaseFirestore) {
-    private val usernamesCollection = firestore.collection("usernames")
 
-    suspend fun getProfileImage(userId: String): Bitmap? {
-        val doc = firestore.collection("users").document(userId).get().await()
-        val base64Image = doc.getString("profileImage") ?: return null
-        val imageBytes = Base64.decode(base64Image, Base64.DEFAULT)
-        return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-    }
 
-    suspend fun saveProfileImage(userId: String, bitmap: Bitmap) {
-        val data = hashMapOf("simpleField" to "sdsds")
-        firestore.collection("users")
-            .document(userId)
-            .set(data, SetOptions.merge())
-            .await()
-    }
 
-    suspend fun getMatchesForDate(date: String,userId: String): List<MatchPrediction> {
+
+    suspend fun getMatchesForDate(date: String, userId: String): List<MatchPrediction> {
+        return try {
         val snapshot = firestore
             .collection("bets")
             .document(userId)
@@ -37,8 +26,9 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             .collection("selections")
             .get()
             .await()
-//
+
         return snapshot.documents.mapNotNull { doc ->
+            try {
             val homeTeam = doc.getString("homeTeam") ?: return@mapNotNull null
             val awayTeam = doc.getString("awayTeam") ?: return@mapNotNull null
             val time = doc.getString("time") ?: ""
@@ -49,7 +39,7 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             val matchId = doc.getString("matchId") ?: ""
             val result = doc.getString("result") ?: ""
 
-            //TODO:CHECK RESULT FIELD IN matchPrediction
+
             val matchPrediction = getMatchByDateAndMatchId(date, matchId);
 
             MatchPrediction(
@@ -62,18 +52,23 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
                 time = time,
                 result = result
             )
+            }catch (e: Exception){
+                null
+            }
+            }
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 
     suspend fun getMatchByDateAndMatchId(date: String, matchId: String): MatchPredictionInfo {
+        return try {
         val matchRef = firestore
             .collection("matchDays")
             .document(date)
             .collection("matches")
 
-
         val match = matchRef.whereEqualTo("id", matchId).get().await().documents[0]
-
         return MatchPredictionInfo(
             matchId = matchId,
             scoreHome = match["scoreHome"].toString(),
@@ -81,6 +76,9 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             status = match["status"].toString(),
             result = match["result"].toString()
         )
+        } catch (e: Exception) {
+            throw e
+        }
     }
 
     suspend fun updateUsername(email: String, username: String) {
@@ -90,7 +88,8 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
         )
 
         try {
-            usernamesCollection
+            firestore
+                .collection("usernames")
                 .document(email)
                 .set(data)
                 .await()
@@ -98,4 +97,20 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             println("Errore nel salvataggio su Firestore: ${e.message}")
         }
     }
+
+    suspend fun getUserFromFirebase(email: String): UserAuth? {
+        return try {
+            val snapshot = firestore.collection("usernames").document(email).get().await()
+            if (snapshot.exists()) {
+                val username = snapshot.getString("username")
+                if (username != null) UserAuth(email, username) else null
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            println("Errore recupero Firestore: ${e.message}")
+            null
+        }
+    }
+
 }

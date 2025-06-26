@@ -9,20 +9,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.google.firebase.auth.FirebaseAuth
-import org.example.truescore.ui.leaderboard.LeaderboardDialog
+import androidx.navigation.compose.rememberNavController
 import org.example.truescore.ui.components.TopBar
-import org.example.truescore.ui.components.TopBarPrediction
 import org.example.truescore.ui.favourites.FavouritesScreen
 import org.example.truescore.ui.home.HomeScreen
-import org.example.truescore.ui.profile.PredictionScreenContent
+import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.profile.ProfileScreen
-import org.example.truescore.utils.getGoogleSignInClient
 import java.time.LocalDate
 
 
@@ -30,13 +26,15 @@ import java.time.LocalDate
 @Composable
 fun MainNavGraph(
     navController: NavHostController,
-    bottomNavController: NavHostController,
-    onLogout: () -> Unit
+    onToggleTheme: () -> Unit,
+    darkTheme: Boolean
 ) {
-    val contexts = LocalContext.current
+    val bottomNavController = rememberNavController()
     val bottomBarScreens = listOf(Screen.Home.route, Screen.Favourites.route, Screen.Profile.route)
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showLeaderboard by remember { mutableStateOf(false) }
+    val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     if (showLeaderboard) {
         LeaderboardDialog(
@@ -46,25 +44,22 @@ fun MainNavGraph(
 
     Scaffold(
         bottomBar = {
-            val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
-
             if (currentRoute in bottomBarScreens) {
                 BottomBar(navController = bottomNavController)
             }
         },
         topBar = {
-            val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
-            when (navBackStackEntry?.destination?.route) {
-                "home", "favourites", "profile" -> TopBar(
+            when (currentRoute) {
+                "home" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
                     onLeaderboardClick = { showLeaderboard = true },
-                    onLogoutClick = onLogout
+                    showCalendarIcon = true,
+                    onLogoutClick = {}
                 )
-                "prediction" -> TopBarPrediction(
+                    "favourites", "profile" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
-                    title = "Settings",
-                    onBackClick = { bottomNavController.popBackStack() }
+                    onLeaderboardClick = { showLeaderboard = true },
+                    onLogoutClick = {}
                 )
             }
         }
@@ -78,23 +73,13 @@ fun MainNavGraph(
             composable("favourites") { FavouritesScreen(selectedDate) }
             composable("profile") {
                 ProfileScreen(
-                    onNavigateToPrediction = {
-                        bottomNavController.navigate("prediction")
-                    },
-                    onLogout = {
-                        FirebaseAuth.getInstance().signOut()
-                        getGoogleSignInClient(contexts).signOut()
-                        navController.navigate("login") {
-                            popUpTo("main") { inclusive = true }
-                        }
-                    }
+                    isDarkTheme = darkTheme,
+                    onToggleTheme = onToggleTheme ,
+                    navBottom = bottomNavController,
+                    navController = navController
                 )
             }
-            composable("prediction") {
-                PredictionScreenContent(
-                    navController = bottomNavController,selectedDate.toString(),
-                            modifier = Modifier.padding(paddingValues))
-            }
+
         }
     }
 }

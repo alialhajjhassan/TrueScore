@@ -2,6 +2,7 @@ package org.example.truescore.ui.login
 
 import android.app.Application
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -23,6 +24,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,10 +36,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.example.truescore.utils.getGoogleSignInClient
-import org.example.truescore.utils.handleSignInResult
 import org.example.truescore.R
 import org.example.truescore.ui.login.loginviewmodel.LoginViewModel
+import org.example.truescore.utils.checkInternetAsync
+import org.example.truescore.utils.getGoogleSignInClient
+import org.example.truescore.utils.handleSignInResult
+import org.example.truescore.utils.isNetworkAvailable
 
 
 @Composable
@@ -44,6 +49,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     val context = LocalContext.current
     val signInClient = getGoogleSignInClient(context)
     val viewModel = remember { LoginViewModel(context.applicationContext as Application) }
+    val shouldStartSignIn = remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -60,10 +66,10 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             ,
             onError = { e ->
                 Log.e("LoginScreen", "Login error", e)
+                Toast.makeText(context, "Login failed: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         )
     }
-
 
 
     // UI
@@ -109,11 +115,18 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // 🔘 Login con Google
-                Button(
-                    onClick = {
-                        val signInIntent = signInClient.signInIntent
-                        launcher.launch(signInIntent)
+                Button(onClick = {
+                    if (isNetworkAvailable(context)) {
+                        checkInternetAsync { hasInternet ->
+                            if (hasInternet) {
+                                shouldStartSignIn.value = true
+                            } else {
+                                Toast.makeText(context, "No internet connection.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    } else {
+                        Toast.makeText(context, "No internet connection.", Toast.LENGTH_LONG).show()
+                    }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White),
                     shape = RoundedCornerShape(24.dp),
@@ -137,6 +150,19 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             }
         }
     }
+
+
+    if (shouldStartSignIn.value) {
+        LaunchedEffect(Unit) {
+            val intent = signInClient.signInIntent
+            launcher.launch(intent)
+            shouldStartSignIn.value = false
+        }
+    }
 }
+
+
+
+
 
 

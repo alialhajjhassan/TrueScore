@@ -14,13 +14,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
-fun Switch() {
-    var checked by remember { mutableStateOf(true) }
+fun Switch(
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit
+) {
+    var checked by remember { mutableStateOf(false) }
 
     Switch(
-        checked = checked,
+        checked = isDarkTheme,
         onCheckedChange = {
             checked = it
+            onToggleTheme()
         },
         thumbContent = if (checked) {
             {
