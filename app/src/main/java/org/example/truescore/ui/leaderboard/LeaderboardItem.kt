@@ -12,8 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import org.example.truescore.data.model.UserStats
+import org.example.truescore.ui.theme.spacing
 
 @Composable
 fun LeaderboardItem(user: UserStats, rank: Int) {
@@ -25,18 +25,19 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(6.dp),
+        shape = RoundedCornerShape(spacing.medium),
+        elevation = CardDefaults.cardElevation(spacing.small),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         modifier = Modifier
-            .padding(horizontal = 8.dp)
+            .fillMaxWidth()
+            .padding(horizontal = spacing.small)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = spacing.medium, vertical = spacing.mediumPlus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -46,8 +47,7 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
                 Text(
                     text = medal,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 12.dp)
+                    modifier = Modifier.padding(end = spacing.mediumPlus)
                 )
 
                 Text(

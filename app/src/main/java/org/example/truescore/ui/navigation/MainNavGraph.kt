@@ -9,16 +9,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.ui.components.TopBar
 import org.example.truescore.ui.favourites.FavouritesScreen
 import org.example.truescore.ui.home.HomeScreen
 import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.profile.ProfileScreen
+import org.example.truescore.utils.getGoogleSignInClient
 import java.time.LocalDate
 
 
@@ -35,6 +38,7 @@ fun MainNavGraph(
     var showLeaderboard by remember { mutableStateOf(false) }
     val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val context = LocalContext.current
 
     if (showLeaderboard) {
         LeaderboardDialog(
@@ -50,16 +54,24 @@ fun MainNavGraph(
         },
         topBar = {
             when (currentRoute) {
-                "home" -> TopBar(
+                "home","favourites" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
                     onLeaderboardClick = { showLeaderboard = true },
                     showCalendarIcon = true,
-                    onLogoutClick = {}
+                    onLogoutClick = { navController.navigate(Routes.LOGIN) {
+                        FirebaseAuth.getInstance().signOut()
+                        getGoogleSignInClient(context).signOut()
+                        popUpTo(Routes.APP) { inclusive = true }
+                    }}
                 )
-                    "favourites", "profile" -> TopBar(
+                    "profile" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
                     onLeaderboardClick = { showLeaderboard = true },
-                    onLogoutClick = {}
+                    onLogoutClick = { navController.navigate(Routes.LOGIN) {
+                        FirebaseAuth.getInstance().signOut()
+                        getGoogleSignInClient(context).signOut()
+                        popUpTo(Routes.APP) { inclusive = true }
+                    }}
                 )
             }
         }

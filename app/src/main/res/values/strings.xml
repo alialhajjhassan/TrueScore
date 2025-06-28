@@ -1,11 +1,58 @@
 <resources>
     <string name="app_name">TrueScore</string>
     <string name="ok">OK</string>
-    <string name="cancel">Annulla</string>
-    <string name="search">Cerca</string>
-    <string name="calendar">Calendario</string>
-    <string name="leaderboard">Classifica</string>
-    <string name="date_of_birth">Data di nascita</string>
+    <string name="search">Search</string>
+    <string name="calendar">Calendar</string>
+    <string name="leaderboard">Classified</string>
+    <string name="date_of_birth">Date Of Birth</string>
+    <string name="change_name">Change Your Name</string>
+    <string name="my_predictions">My Predictions</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="logout">LogOut</string>
+    <string name="delete_account">Eliminate Account</string>
+    <string name="change_username">Change Username</string>
+    <string name="new_username">New username</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="greeting">Hi %1$s</string>
+    <string name="goal_post">Goal post</string>
+    <string name="profile_photo">Profile photo</string>
+    <string name="soccer_icon">Soccer ball icon</string>
+    <string name="prediction_screen_title">Predictions</string>
+    <string name="no_predictions">No predictions available</string>
+    <string name="error_with_message">Error: %1$s</string>
+    <string name="navigate">Navigate</string>
+    <string name="welcome">Welcome</string>
+    <string name="sign_in_to_continue">Sign in to continue</string>
+    <string name="login_with_google">Login with Google</string>
+    <string name="no_internet_connection">No internet connection.</string>
+    <string name="login_failed">Login failed: %1$s</string>
+    <string name="open_bet_screen">Open bet screen</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
+    <string name="tap_to_load_matches">Tap to load matches</string>
+    <string name="no_matches_found">No matches found</string>
+    <string name="favourite_teams">Favourite Teams</string>
+    <string name="no_favourites_added_yet">No favourites added yet.</string>
+    <string name="expand_matches">Expand Matches</string>
+    <string name="error_message">Error: %1$s</string>
+    <string name="unfavourite">Unfavourite</string>
+    <string name="match_vs">vs</string>
+    <string name="match_time">Time: %1$s</string>
+    <string name="match_status">Status: %1$s</string>
+    <string name="default_web_client_id">599521842685-i098l5aschercv1l9g6fg1ucj4frgqqp.apps.googleusercontent.com</string>
+    <string name="dialog_title_your_bets">Your Bets</string>
+    <string name="close">Close</string>
+    <string name="match_vs_format">%1$s vs %2$s</string>
+    <string name="match_datetime_format">%1$s • %2$s</string>
+    <string name="search_teams">Search teams</string>
+    <string name="back">Back</string>
+
+
+
+
+
+
 
 
 </resources>

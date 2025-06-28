@@ -8,30 +8,47 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = LightGreenOnDark,
+    secondary = DarkSecondary,
+    background = DarkBackground,
+    onBackground = DarkOnBackground,
+    surface = DarkSurface,
+    primaryContainer = GreenContainerDark,
+    onPrimary = OnPrimaryDark,
+    onPrimaryContainer = OnPrimaryContainerDark,
+    onSurface = OnDarkSurface,
+    onSurfaceVariant = DarkGray,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = GreenPrimary,
-    secondary = LightGreen,
-    tertiary = Pink40,
-    background = LightGray
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondary = Gray,
+    background = LightGray,
+    onPrimary = White,
+    surface = White,
+    primaryContainer = PastelLightGreen,
+    onPrimaryContainer = DarkGreen,
+    onSurfaceVariant = Gray,
+    onBackground = black,
+    onSurface = black
 )
+
+data class ExtendedColors(
+    val success: Color,
+    val warning: Color,
+)
+
+val LocalExtendedColors = staticCompositionLocalOf {
+    ExtendedColors(
+        success = Green,
+        warning = Red,
+    )
+}
 
 @Composable
 fun TrueScoreTheme(

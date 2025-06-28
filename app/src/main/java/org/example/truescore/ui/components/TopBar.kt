@@ -18,9 +18,11 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import org.example.truescore.R
 import java.time.Instant
@@ -31,13 +33,12 @@ import java.time.ZoneId
 @Composable
 fun TopBar(
     onDateSelected: (LocalDate) -> Unit,
-    onLeaderboardClick: () -> Unit = {},
+    onLeaderboardClick: () -> Unit,
     showCalendarIcon: Boolean = false,
     onLogoutClick: () -> Unit = {}
 ) {
     val showCalendarDialog = remember { mutableStateOf(false) }
-
-
+    val context = LocalContext.current
     val datePickerState = rememberDatePickerState()
 
 
@@ -46,7 +47,7 @@ fun TopBar(
             Text(
                 text = stringResource(R.string.app_name), // "TrueScore" da strings.xml
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -61,7 +62,7 @@ fun TopBar(
                 }
             }
             //TopBarIcon(Icons.Default.Search, stringResource(R.string.search), onSearchClick)
-            TopBarIcon(Icons.AutoMirrored.Filled.Logout, "Logout", onLogoutClick)
+            TopBarIcon(Icons.AutoMirrored.Filled.Logout, context.getString(R.string.logout), onLogoutClick)
 
         }
     )
@@ -88,7 +89,7 @@ fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
         Icon(
             icon,
             contentDescription = contentDesc,
-            tint = Color.White
+            tint = MaterialTheme.colorScheme.onPrimary
         )
     }
 }
@@ -98,16 +99,18 @@ fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
 @Composable
 fun TopBarPrediction(
     onDateSelected: (LocalDate) -> Unit,
+    onLeaderboardClick: () -> Unit,
     title: String,
     onBackClick: () -> Unit
 ) {
-    val showCalendarDialog = remember { mutableStateOf(false) }
+    val showCalendarDialog = rememberSaveable  { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
+    val context = LocalContext.current
     TopAppBar(
         title = {
             Text(
                 text = title,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.titleLarge
             )
         },
@@ -115,20 +118,20 @@ fun TopBarPrediction(
             IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Indietro",
-                    tint = Color.White
+                    contentDescription = context.getString(R.string.back),
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         },
         actions = {
             TopBarIcon(
                 icon = Icons.Default.Leaderboard,
-                contentDesc = "Leaderboard",
-                onClick = {}
+                contentDesc = LocalContext.current.getString(R.string.leaderboard),
+                onLeaderboardClick
             )
             TopBarIcon(
                 icon = Icons.Default.DateRange,
-                contentDesc = "Calendar",
+                contentDesc = context.getString(R.string.calendar),
                 onClick = { showCalendarDialog.value = true }
             )
         },

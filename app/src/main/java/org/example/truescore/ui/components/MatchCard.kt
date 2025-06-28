@@ -15,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import org.example.truescore.R
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.data.model.BetSelection
 import org.example.truescore.data.model.FullMatch
@@ -29,7 +31,7 @@ fun MatchCard(
     alwaysDisabled: Boolean = false
 ) {
     val maxNameLength = 12
-
+    val context = LocalContext.current
     val homeName = if (match.homeTeam.teamName.length > maxNameLength)
         match.homeTeam.abbreviatedName
     else match.homeTeam.teamName
@@ -42,8 +44,11 @@ fun MatchCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
 
@@ -72,9 +77,8 @@ fun MatchCard(
                 // Center-aligned "vs"
                 Box(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "vs",
+                        text = context.getString(R.string.match_vs),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
@@ -101,7 +105,7 @@ fun MatchCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Time: ${match.match.time}",
+                text = context.getString(R.string.match_time, match.match.time),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
@@ -109,7 +113,7 @@ fun MatchCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = match.match.status,
+                text = context.getString(R.string.match_status, match.match.status),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
@@ -119,13 +123,13 @@ fun MatchCard(
             val alreadyBet = alreadyPlacedBets.find { it.matchId == match.match.id }
             var selBet = selectedBet
             var enableBetButton = true
-            if(selBet == null && alreadyBet != null) {
+            if (selBet == null && alreadyBet != null) {
                 selBet = alreadyBet.selected
                 enableBetButton = false
             }
 
-            if(alwaysDisabled || match.match.status != "-") {
-               enableBetButton =  false
+            if (alwaysDisabled || match.match.status != "-") {
+                enableBetButton = false
             }
 
             MatchBetRow(

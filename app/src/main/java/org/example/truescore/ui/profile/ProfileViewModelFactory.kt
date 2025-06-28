@@ -13,7 +13,8 @@ import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 class ProfileViewModelFactory(
     private val application: Application,
     private val userId: String,
-    private val email: String
+    private val email: String,
+    private val displayName: String
 ) : ViewModelProvider.AndroidViewModelFactory(application) {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -24,6 +25,6 @@ class ProfileViewModelFactory(
             CloudProfileRepository(db),
             userId
         )
-        return ProfileViewModel(application, repository,email) as T
+        return ProfileViewModel(application, repository,email,displayName) as T
     }
 }

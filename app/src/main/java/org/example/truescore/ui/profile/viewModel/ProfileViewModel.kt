@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.example.truescore.R
 import org.example.truescore.data.entity.UserEntity
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.profile.database.AppDatabase
@@ -19,7 +20,7 @@ import org.example.truescore.ui.profile.repository.ProfileRepository
 
 class ProfileViewModel(
     application: Application,
-    private val repository: ProfileRepository,email: String
+    private val repository: ProfileRepository, private val email: String, private val fallbackName: String
 ) : AndroidViewModel(application) {
 
     private val _currentUsername = MutableStateFlow("")
@@ -32,8 +33,9 @@ class ProfileViewModel(
 
     init {
 
-       loadUsername(email)
+        loadUsername()
     }
+
 
 
     fun loadGroupedPredictions(date: String, userId: String) {
@@ -63,7 +65,7 @@ class ProfileViewModel(
     }
 
 
-    fun updateUsername(email: String, username: String) {
+    fun updateUsername( username: String) {
         viewModelScope.launch {
             repository.updateUsername(email, username)
             _currentUsername.value = username
@@ -71,20 +73,26 @@ class ProfileViewModel(
         }
     }
 
-    fun loadUsername(email: String) {
+    fun loadUsername() {
         viewModelScope.launch {
             val username = repository.loadUsername(email)
-            _currentUsername.value = username ?: ""
+            val nameToShow = if (username.isNullOrBlank() || username == "null") {
+                fallbackName
+            } else {
+                username
+            }
+            _currentUsername.value = getApplication<Application>().getString(
+                R.string.greeting, nameToShow)
+
         }
     }
 
-    fun getUser(email: String, onResult: (UserEntity?) -> Unit) {
+    fun getUser(onResult: (UserEntity?) -> Unit) {
         viewModelScope.launch {
             val user = repository.getUser(email)
             onResult(user)
         }
     }
-
 
 
 

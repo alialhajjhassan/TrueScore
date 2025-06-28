@@ -37,11 +37,11 @@ fun MatchBetRow(
             val backgroundColor = when {
                 enableBetButton -> {
                     if (isSelected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.surfaceBright
+                    else MaterialTheme.colorScheme.surfaceContainer
                 }
                 isCorrect -> MaterialTheme.colorScheme.tertiary // for now it won't be true at all since i don not pass the showResult and other props
                 isSelected -> MaterialTheme.colorScheme.primary // this is for the already selected bet
-                else -> Color.LightGray // the other ones are disabled
+                else -> MaterialTheme.colorScheme.surfaceVariant
             }
 
             Surface(

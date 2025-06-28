@@ -14,19 +14,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.FirebaseAuth
+import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.CountrySelectorRow
 import org.example.truescore.ui.components.LeagueWithMatchesSection
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.SchedaCartFab
-import org.example.truescore.ui.components.SchedaCartIconWithDialog
+import org.example.truescore.ui.theme.spacing
 import java.time.LocalDate
+
 
 @Composable
 fun HomeScreen(selectedDate: LocalDate) {
@@ -42,7 +44,7 @@ fun HomeScreen(selectedDate: LocalDate) {
 
     val user = FirebaseAuth.getInstance().currentUser
 
-    var expandedLeagues by remember { mutableStateOf(setOf<String>()) }
+    var expandedLeagues by rememberSaveable  { mutableStateOf(setOf<String>()) }
 
     LaunchedEffect(Unit) {
         viewModel.loadCountries()
@@ -61,14 +63,14 @@ fun HomeScreen(selectedDate: LocalDate) {
 
     Column(modifier = Modifier
         .fillMaxSize()
-        .padding(16.dp)) {
+        .padding(spacing.medium)) {
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(spacing.medium))
 
         // Country Selector
         when (countryState) {
             is MatchUiState.Loading -> LoadingSpinner()
-            is MatchUiState.Error -> Text("Error: ${(countryState as MatchUiState.Error).message}")
+            is MatchUiState.Error -> Text( text = stringResource(id = R.string.error_with_message, (countryState as MatchUiState.Error).message))
             is MatchUiState.Success -> {
                 val countries = (countryState as MatchUiState.Success).data
                 CountrySelectorRow(
@@ -79,15 +81,15 @@ fun HomeScreen(selectedDate: LocalDate) {
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(spacing.medium))
 
         // League and Matches using the new component
         when (leagueState) {
             is MatchUiState.Loading -> LoadingSpinner()
-            is MatchUiState.Error -> Text("Error: ${(leagueState as MatchUiState.Error).message}")
+            is MatchUiState.Error -> Text( text = stringResource(id = R.string.error_with_message, (leagueState as MatchUiState.Error).message))
             is MatchUiState.Success -> {
                 val leagues = (leagueState as MatchUiState.Success).data
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                     items(leagues, key = { it.id }) { league ->
                         LeagueWithMatchesSection(
                             league = league,

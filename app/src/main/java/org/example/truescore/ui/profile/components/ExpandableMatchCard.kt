@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import org.example.truescore.R
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.ui.profile.model.MatchPrediction
+import org.example.truescore.ui.theme.LocalExtendedColors
 import kotlin.collections.forEach
 import kotlin.collections.getOrNull
 import kotlin.collections.sortedBy
@@ -65,7 +66,7 @@ fun ExpandableMatchCard(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f)
-
+    val extendedColors = LocalExtendedColors.current
 
     val sortedMatches = matches.sortedBy { match ->
         val parts = match.time.split(":")
@@ -80,7 +81,7 @@ fun ExpandableMatchCard(
             .shadow(elevation = 5.dp, shape = RoundedCornerShape(8.dp))
             .animateContentSize()
             .clickable { expanded = !expanded },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(4.dp),
         elevation = CardDefaults.cardElevation(6.dp)
     ) {
@@ -97,14 +98,14 @@ fun ExpandableMatchCard(
                 Text(
                     text = leagueName,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
 
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = "Espandi",
-                    tint = Color.Gray,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
                         .rotate(rotation)
                         .size(24.dp)
@@ -132,11 +133,11 @@ fun ExpandableMatchCard(
                                 .padding(vertical = 6.dp)
                         ) {
                             Column {
-                                Text(text = match.time, color = Color.Black)
+                                Text(text = match.time, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
                                     text = match.match.status,
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                                    color = Color.Black
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
@@ -146,15 +147,15 @@ fun ExpandableMatchCard(
                                 modifier = Modifier
                                     .width(1.dp)
                                     .height(48.dp)
-                                    .background(Color.Gray)
+                                    .background(MaterialTheme.colorScheme.onSurfaceVariant)
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
 
                             // Team names (LEFT COLUMN)
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = homeTeam, color = Color.Black)
-                                Text(text = awayTeam, color = Color.Black)
+                                Text(text = homeTeam, color = MaterialTheme.colorScheme.onSurface)
+                                Text(text = awayTeam, color = MaterialTheme.colorScheme.onSurface)
                             }
 
                             // Scores column (FIXED 15.dp before icon)
@@ -169,12 +170,12 @@ fun ExpandableMatchCard(
                                 ) {
                                     Text(
                                         text = match.match.scoreHome,
-                                        color = Color.Black,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = match.match.scoreAway,
-                                        color = Color.Black,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -193,7 +194,7 @@ fun ExpandableMatchCard(
 
                                 correct?.let { isCorrect ->
                                     val icon = if (isCorrect) Icons.Default.Check else Icons.Default.Close
-                                    val iconTint = if (isCorrect) Color.Green else Color.Red
+                                    val iconTint = if (isCorrect) extendedColors.success else extendedColors.warning
 
                                     Icon(
                                         imageVector = icon,
@@ -212,7 +213,7 @@ fun ExpandableMatchCard(
                                 modifier = Modifier
                                     .width(1.dp)
                                     .height(48.dp)
-                                    .background(Color.Gray)
+                                    .background(MaterialTheme.colorScheme.onSurfaceVariant)
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -232,7 +233,7 @@ fun ExpandableMatchCard(
                                         .align(Alignment.CenterVertically)
                                         .padding(start = 8.dp),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = Color.Black
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }

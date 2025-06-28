@@ -97,23 +97,6 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
         _matchStateMap.update { it - leagueId }
     }
 
-    /*fun toggleBetSelection(match: FullMatch, selected: BetOption) {
-        _betSelections.update { current ->
-            val existing = current.find { it.matchId == match.match.id }
-            if (existing?.selected == selected) {
-                current.filterNot { it.matchId == match.match.id } // unselect
-            } else {
-                current.filterNot { it.matchId == match.match.id } + BetSelection(
-                    matchId = match.match.id,
-                    homeTeam = match.homeTeam.abbreviatedName,
-                    awayTeam = match.awayTeam.abbreviatedName,
-                    league = match.league,
-                    time = match.match.time,
-                    selected = selected,
-                )
-            }
-        }
-    }*/
 
      /** now carries its date so we never lose “which day” */
     fun toggleBetSelection(match: FullMatch, selected: BetOption, date: String) {
@@ -138,33 +121,6 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
             }
        }
 
-    /*fun confirmBets(userEmail: String, selectedDate: LocalDate) {
-        val confirmed = betSelections.value
-        if (confirmed.isEmpty()) return
-
-        val formattedDate = selectedDate.toString()
-
-        repository.saveUserBets(
-            userEmail = userEmail,
-            date = formattedDate,
-            bets = confirmed,
-            onComplete = {
-                // Mark match IDs as already bet
-                val updated = alreadyBetMatchIds.value.toMutableSet()
-                updated.addAll(confirmed.map { it.matchId })
-                _alreadyBetMatchIds.value = updated
-
-                // Clear UI state
-                _betSelections.value = emptyList()
-
-                _alreadyPlacedBets.value = _alreadyPlacedBets.value + confirmed
-
-            },
-            onError = {
-                // Optionally handle error (e.g., show snackbar)
-            }
-        )
-    }*/
 
     fun confirmBets(userEmail: String) {
      // nothing to do if no bets at all
