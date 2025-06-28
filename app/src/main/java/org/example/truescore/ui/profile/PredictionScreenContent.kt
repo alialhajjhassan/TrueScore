@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
@@ -28,8 +27,10 @@ import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.TopBarPrediction
+import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.profile.components.ExpandableMatchCard
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
+import org.example.truescore.ui.theme.spacing
 import java.time.LocalDate
 
 
@@ -38,17 +39,19 @@ fun PredictionScreenContent(
     navController: NavController
 ) {
 
-
+    var showLeaderboard by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
-    val email = FirebaseAuth.getInstance().currentUser?.email ?: "";
-
+    val account = FirebaseAuth.getInstance().currentUser
+    val email = account?.email ?: return
+    val displaName = account.displayName ?: return
     val context = LocalContext.current
 
     val viewModel: ProfileViewModel = viewModel(
         factory = ProfileViewModelFactory(
             context.applicationContext as Application,
             userId = "userId",
-            email = email
+            email = email,
+            displayName = displaName
         )
     )
 
@@ -62,8 +65,9 @@ fun PredictionScreenContent(
         topBar = {
             TopBarPrediction(
                 onDateSelected = {newDate -> selectedDate = newDate},
-                title = "Settings",
-                onBackClick = { navController.popBackStack() }
+                title = context.getString(R.string.prediction_screen_title),
+                onBackClick = { navController.popBackStack() },
+                onLeaderboardClick = { showLeaderboard = true },
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -75,7 +79,7 @@ fun PredictionScreenContent(
 
             is MatchUiState.Error -> {
                 Text(
-                    text = "Error: ${groupedPredictions.message}",
+                    text = context.getString(R.string.error_with_message, groupedPredictions.message),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(innerPadding)
 
@@ -87,10 +91,10 @@ fun PredictionScreenContent(
                 if (res.isEmpty()) {
                     Image(
                         painter = androidx.compose.ui.res.painterResource(id = R.drawable.nomatchtoday),
-                        contentDescription = "No predictions",
+                        contentDescription = context.getString(R.string.no_predictions),
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(75.dp)
+                            .padding(spacing.extraExtraLarge)
                             .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding)
                     )
@@ -99,7 +103,7 @@ fun PredictionScreenContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
-                            .padding(top = 20.dp, start = 12.dp, end = 12.dp)
+                            .padding(top = spacing.medium, start = spacing.mediumPlus, end = spacing.mediumPlus)
                     ) {
                         res.forEach { group ->
                             item {
@@ -108,12 +112,17 @@ fun PredictionScreenContent(
                                     leagueName = group.leagueName,
                                     matches = group.predictions
                                 )
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(spacing.mediumPlus))
                             }
                         }
                     }
                 }
             }
         }
+    }
+    if (showLeaderboard) {
+        LeaderboardDialog(
+            onDismiss = { showLeaderboard = false }
+        )
     }
 }

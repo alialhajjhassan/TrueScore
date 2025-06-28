@@ -22,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +68,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             ,
             onError = { e ->
                 Log.e("LoginScreen", "Login error", e)
-                Toast.makeText(context, "Login failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.login_failed, e.message ?: ""), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -103,15 +105,15 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Welcome",
+                    text = stringResource(id = R.string.welcome),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4CAF50)
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Sign in to continue",
-                    color = Color.Gray
+                    text =  stringResource(id = R.string.sign_in_to_continue),
+                    color = MaterialTheme.colorScheme.secondary
                 )
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -121,14 +123,14 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                             if (hasInternet) {
                                 shouldStartSignIn.value = true
                             } else {
-                                Toast.makeText(context, "No internet connection.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, context.getString(R.string.no_internet_connection), Toast.LENGTH_LONG).show()
                             }
                         }
                     } else {
-                        Toast.makeText(context, "No internet connection.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.no_internet_connection), Toast.LENGTH_LONG).show()
                     }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -142,8 +144,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Login with Google",
-                        color = Color.Black,
+                        text = stringResource(id = R.string.login_with_google),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium
                     )
                 }

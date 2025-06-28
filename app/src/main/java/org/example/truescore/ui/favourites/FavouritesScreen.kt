@@ -1,5 +1,6 @@
 package org.example.truescore.ui.favourites
 
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,13 +31,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.FirebaseAuth
+import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.MatchCard
 import org.example.truescore.ui.components.TeamSearchBar
+import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.weight
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +50,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
     val email = user?.email ?: ""
 
     val viewModel: FavouriteViewModel = viewModel(factory = FavouriteViewModelFactory(email))
-
+    val context = LocalContext.current
     val searchQuery by viewModel.searchQuery.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
     val favourites by viewModel.favourites.collectAsState()
@@ -60,7 +64,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
         viewModel.loadUserBets(email, selectedDate)
     }
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(spacing.medium)) {
 
         // --- Search Bar ---
         TeamSearchBar(
@@ -70,24 +74,38 @@ fun FavouritesScreen(selectedDate: LocalDate) {
             onTeamSelected = { team -> viewModel.toggleFavourite(team.id) }
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(spacing.large))
 
         Text(
-            text = "Favourite Teams",
+            text = context.getString(R.string.favourite_teams),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = spacing.small),
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         when (favourites) {
             is MatchUiState.Loading -> LoadingSpinner()
-            is MatchUiState.Error -> Text("Error: ${(favourites as MatchUiState.Error).message}")
+            is MatchUiState.Error -> Text(
+                text = context.getString(
+                    R.string.error_message,
+                    (favourites as MatchUiState.Error).message
+                ),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
             is MatchUiState.Success -> {
                 val favs = (favourites as MatchUiState.Success).data
                 if (favs.isEmpty()) {
-                    Text("No favourites added yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.align(
-                        Alignment.CenterHorizontally))
-                }  else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        context.getString(R.string.no_favourites_added_yet),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.align(
+                            Alignment.CenterHorizontally
+                        )
+                    )
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(spacing.mediumPlus)) {
                         items(favs) { team ->
                             var expandedCard by remember { mutableStateOf(false) }
 
@@ -98,7 +116,8 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     ElevatedCard(
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(weight.full),
+                                        colors = CardDefaults.elevatedCardColors(MaterialTheme.colorScheme.surfaceVariant),
                                         shape = MaterialTheme.shapes.medium,
                                         elevation = CardDefaults.elevatedCardElevation()
                                     ) {
@@ -108,25 +127,30 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                 .clickable {
                                                     expandedCard = !expandedCard
                                                     if (expandedCard) {
-                                                        viewModel.getFullMatchesByTeamAndDateFlow(team.id, selectedDate.toString())
+                                                        viewModel.getFullMatchesByTeamAndDateFlow(
+                                                            team.id,
+                                                            selectedDate.toString()
+                                                        )
                                                     }
                                                 }
-                                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                                .padding(horizontal = spacing.medium, vertical = spacing.mediumPlus),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
                                                 text = team.teamName,
                                                 style = MaterialTheme.typography.titleMedium,
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(weight.full),
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Icon(
                                                 imageVector = Icons.Default.ExpandMore,
-                                                contentDescription = "Expand Matches",
-                                                modifier = Modifier.padding(start = 8.dp)
+                                                contentDescription = context.getString(R.string.expand_matches),
+                                                modifier = Modifier.padding(start = spacing.small),
+                                                tint = MaterialTheme.colorScheme.onSurface
                                             )
 
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(spacing.small))
 
                                             IconButton(
                                                 onClick = { viewModel.toggleFavourite(team.id) },
@@ -134,27 +158,43 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Filled.Favorite,
-                                                    contentDescription = "Unfavourite",
+                                                    contentDescription = context.getString(R.string.unfavourite),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
                                             }
                                         }
 
                                         if (expandedCard) {
-                                            when(matches) {
+                                            when (matches) {
                                                 is MatchUiState.Loading -> LoadingSpinner()
-                                                is MatchUiState.Error -> Text("Error: ${(matches as MatchUiState.Error).message}")
+                                                is MatchUiState.Error -> Text(
+                                                    text = context.getString(
+                                                        R.string.error_message,
+                                                        (matches as MatchUiState.Error).message
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.error,
+                                                    style = MaterialTheme.typography.bodyMedium
+                                                )
 
                                                 is MatchUiState.Success -> {
-                                                    val matchesForTeam = (matches as MatchUiState.Success).data
+                                                    val matchesForTeam =
+                                                        (matches as MatchUiState.Success).data
                                                     if (matchesForTeam.isEmpty()) {
-                                                        Text("No Matches found.",
+                                                        Text(
+                                                            context.getString(R.string.no_matches_found),
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             modifier = Modifier.align(
-                                                                Alignment.CenterHorizontally)
+                                                                Alignment.CenterHorizontally
+                                                            ),
+                                                            color = MaterialTheme.colorScheme.onSurface
                                                         )
-                                                    }  else {
-                                                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                                    } else {
+                                                        Column(
+                                                            modifier = Modifier.padding(
+                                                                horizontal = spacing.medium,
+                                                                vertical = spacing.small
+                                                            )
+                                                        ) {
                                                             matchesForTeam.filter {
                                                                 it.match.homeTeamId == team.id || it.match.awayTeamId == team.id
                                                             }.forEach { fullMatch ->
@@ -163,7 +203,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                                     alreadyPlacedBets = bets,
                                                                     alwaysDisabled = true
                                                                 )
-                                                                Spacer(modifier = Modifier.height(8.dp))
+                                                                Spacer(modifier = Modifier.height(spacing.small))
                                                             }
                                                         }
                                                     }

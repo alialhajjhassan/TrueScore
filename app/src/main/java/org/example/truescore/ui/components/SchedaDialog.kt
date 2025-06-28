@@ -24,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import org.example.truescore.R
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.data.model.BetSelection
 
@@ -35,6 +37,7 @@ fun SchedaDialog(
     onConfirm: () -> Unit
 ) {
     val groupedByLeague = selections.groupBy { it.league }
+    val context = LocalContext.current
 
     /*AlertDialog(
         onDismissRequest = onDismiss,
@@ -95,15 +98,15 @@ fun SchedaDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Button(onClick = onConfirm, enabled = selections.isNotEmpty()) {
-                Text("Confirm")
+                Text(context.getString(R.string.confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(context.getString(R.string.close))
             }
         },
-        title = { Text("Your Bets") },
+        title = { context.getString(R.string.dialog_title_your_bets) },
         text = {
             // snapshot your map as a list of entries (so Compose won't re-evaluate the map on every recomposition)
             val leagueEntries = remember(groupedByLeague) {
@@ -147,12 +150,12 @@ fun SchedaDialog(
                                             .weight(1f)
                                     ) {
                                         Text(
-                                            text = "${bet.homeTeam} vs ${bet.awayTeam}",
+                                            text = context.getString(R.string.match_vs_format, bet.homeTeam, bet.awayTeam),
                                             style = MaterialTheme.typography.bodyLarge
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
-                                            text = "${bet.date} • ${bet.time}",
+                                            text = context.getString(R.string.match_datetime_format, bet.date, bet.time),
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

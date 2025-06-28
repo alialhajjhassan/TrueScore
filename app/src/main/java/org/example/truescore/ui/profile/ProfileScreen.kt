@@ -1,14 +1,9 @@
 package org.example.truescore.ui.profile
 
 import android.app.Application
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,7 +29,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,22 +38,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.R
 import org.example.truescore.ui.components.ProfileOptionCard
 import org.example.truescore.ui.components.Switch
+import org.example.truescore.ui.navigation.Routes
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
+import org.example.truescore.ui.theme.LocalExtendedColors
+import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.weight
 import org.example.truescore.utils.getGoogleSignInClient
 
 
@@ -73,13 +66,14 @@ fun ProfileScreen(
     navController: NavHostController
 
 ) {
-
-    val context = LocalContext.current // dentro il composable
+    val extendedColors = LocalExtendedColors.current
+    val context = LocalContext.current
     val screenHeight = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp()
     }
-    val account = GoogleSignIn.getLastSignedInAccount(context)
+    val account =FirebaseAuth.getInstance().currentUser
     val email = account?.email ?: return
+    val displayName = account.displayName
     val photoUri = account.photoUrl
     val userId = "userId"
     var showDialog by remember { mutableStateOf(false) }
@@ -88,7 +82,8 @@ fun ProfileScreen(
         factory = ProfileViewModelFactory(
             context.applicationContext as Application,
             userId,
-            email
+            email,
+            displayName.toString()
         )
     )
     val currentUsername by viewModel.currentUsername.collectAsState()
@@ -104,18 +99,13 @@ fun ProfileScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp),
+                .padding(top = spacing.medium),
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Hi " + (
-                        if (currentUsername == "null") {
-                            account.displayName ?: account.email ?: "User"
-                        } else {
-                            currentUsername
-                        }
-                        ),
+                text = currentUsername,
                 style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
 
         }
@@ -123,12 +113,12 @@ fun ProfileScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(screenHeight * 0.4f),
+                .height(screenHeight * weight.half),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painterResource(id = R.drawable.porta),
-                contentDescription = "Porta calcio",
+                contentDescription = context.getString(R.string.goal_post),
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
@@ -138,35 +128,35 @@ fun ProfileScreen(
                     showDialog = true
                 },
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.padding(top = 300.dp),
-                border = BorderStroke(1.dp, Color(MaterialTheme.colorScheme.primary.value)),
+                modifier = Modifier.padding(top = spacing.giant),
+                border = BorderStroke(spacing.extraExtraSmall, MaterialTheme.colorScheme.primary),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.background,
-                    contentColor = Color(MaterialTheme.colorScheme.primary.value)
+                    contentColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text("Change Your name")
+                Text(context.getString(R.string.change_name))
             }
 
 
             Box(
                 modifier = Modifier
-                    .size(100.dp)
+                    .size(spacing.extraExtraExtraLarge)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 if (photoUri != null) {
                     AsyncImage(
                         model = photoUri,
-                        contentDescription = "Foto profilo",
+                        contentDescription = context.getString(R.string.profile_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Default.SportsSoccer,
-                        contentDescription = "Icona pallone",
+                        contentDescription = context.getString(R.string.soccer_icon),
                         tint = Color(0xFF1E88E5),
                         modifier = Modifier.fillMaxSize()
                     )
@@ -174,88 +164,90 @@ fun ProfileScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(spacing.large))
 
 
         ProfileOptionCard(
             icon = Icons.Default.SportsSoccer,
-            title = "My Predictions",
+            title = context.getString(R.string.my_predictions),
             onClick =
-                { navController.navigate("prediction") }
+                { navController.navigate(Routes.PREDICTION) }
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(spacing.large))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = spacing.medium),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Dark Mode",
+                text = context.getString(R.string.dark_mode),
                 style = MaterialTheme.typography.headlineLarge,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Switch(isDarkTheme, onToggleTheme)
         }
 
-        Spacer(modifier = Modifier.weight(0.1f))
+        Spacer(modifier = Modifier.weight(weight.quarter))
         ProfileOptionCard(
-            title = "LogOut",
-            onClick ={
-                navController.navigate("login") {
+            title = context.getString(R.string.logout),
+            onClick = {
+                navController.navigate(Routes.LOGIN) {
                     FirebaseAuth.getInstance().signOut()
                     getGoogleSignInClient(context).signOut()
-                    popUpTo("app") { inclusive = true }
+                    popUpTo(Routes.APP) { inclusive = true }
                 }
             },
-            textColor = Color.Red,
+            textColor = extendedColors.warning,
             arrowIcon = Icons.AutoMirrored.Filled.Logout,
-            iconColor = Color.Red
+            iconColor = extendedColors.warning
 
         )
 
 
         ProfileOptionCard(
-            title = "Eliminate Account",
+            title = context.getString(R.string.delete_account),
             onClick = {},
-            textColor = Color.Red,
+            textColor = extendedColors.warning,
             arrowIcon = Icons.Default.Delete,
-            iconColor = Color.Red
+            iconColor = extendedColors.warning
 
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(spacing.extraExtraSmall))
 
     }
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Change Username") },
+            title = { Text(context.getString(R.string.change_username)) },
             text = {
                 OutlinedTextField(
                     value = newUsername,
                     onValueChange = { newUsername = it },
-                    label = { Text("New username") },
+                    label = { Text(context.getString(R.string.new_username)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.updateUsername(email, newUsername)
+                    viewModel.updateUsername(newUsername)
                     showDialog = false
                 }) {
-                    Text("Confirm")
+                    Text(context.getString(R.string.confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Cancel")
+                    Text(context.getString(R.string.cancel))
                 }
             }
         )
     }
+
+
 }
 
 

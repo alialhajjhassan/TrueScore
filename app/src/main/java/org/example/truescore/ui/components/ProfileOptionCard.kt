@@ -20,23 +20,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import org.example.truescore.R
 
 @Composable
 fun ProfileOptionCard(
     icon: ImageVector? = null,
     title: String,
     onClick: () -> Unit,
-    textColor: Color = Color.Black,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     arrowIcon: ImageVector? = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-    iconColor: Color = Color.Gray
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(3.dp)
     ) {
@@ -48,7 +50,7 @@ fun ProfileOptionCard(
                 Icon(
                     imageVector = it,
                     contentDescription = title,
-                    tint = Color.Black,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(18.dp))
@@ -62,7 +64,7 @@ fun ProfileOptionCard(
             arrowIcon?.let {
                 Icon(
                     imageVector = it,
-                    contentDescription = "Vai",
+                    contentDescription = LocalContext.current.getString(R.string.navigate),
                     tint = iconColor,
                     modifier = Modifier.size(24.dp)
                 )

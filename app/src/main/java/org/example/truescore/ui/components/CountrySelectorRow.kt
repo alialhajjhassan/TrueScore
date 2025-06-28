@@ -14,17 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 import org.example.truescore.data.model.Country
+import org.example.truescore.ui.theme.spacing
 
 @Composable
 fun CountrySelectorRow(
@@ -35,7 +33,7 @@ fun CountrySelectorRow(
 ) {
     LazyRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing.mediumPlus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(countries, key = { it.id }) { country ->
@@ -48,15 +46,15 @@ fun CountrySelectorRow(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(spacing.extraExtraLarge)
                         .clip(MaterialTheme.shapes.medium)
                         .border(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+                            width = if (isSelected) spacing.extraSmall else spacing.extraExtraSmall,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                             shape = MaterialTheme.shapes.medium
                         )
-                        .background(Color.White)
-                        .padding(8.dp)
+                        .background(color = MaterialTheme.colorScheme.surface)
+                        .padding(spacing.small)
                 ) {
                     Image(
                         painter = rememberAsyncImagePainter(model = country.logo),
@@ -68,7 +66,7 @@ fun CountrySelectorRow(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(spacing.extraSmall))
 
                 Text(
                     text = country.name,
