@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -43,6 +45,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.example.truescore.R
+import org.example.truescore.data.model.BetOption
 import org.example.truescore.ui.profile.model.MatchPrediction
 import kotlin.collections.forEach
 import kotlin.collections.getOrNull
@@ -51,6 +54,7 @@ import kotlin.let
 import kotlin.text.split
 import kotlin.text.toIntOrNull
 import kotlin.to
+import java.util.Locale
 
 
 @Composable
@@ -61,16 +65,7 @@ fun ExpandableMatchCard(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f)
-    var selectedMatch by remember { mutableStateOf<MatchPrediction?>(null) }
 
-
-    val teamNames = mapOf(
-        "milan" to "AC Milan",
-        "inter" to "Inter",
-        "juve" to "Juventus",
-        "napoli" to "Napoli"
-        // aggiungi tutte quelle necessarie
-    )
 
     val sortedMatches = matches.sortedBy { match ->
         val parts = match.time.split(":")
@@ -126,8 +121,9 @@ fun ExpandableMatchCard(
                         .heightIn(max = 200.dp)
                 ) {
                     items(sortedMatches) { match ->
-                        val homeTeam = teamNames[match.homeTeam] ?: match.homeTeam
-                        val awayTeam = teamNames[match.awayTeam] ?: match.awayTeam
+                        match.selected
+                        val homeTeam = match.homeTeam
+                        val awayTeam = match.awayTeam
 
                         Row(
                             verticalAlignment = Alignment.Top,
@@ -138,7 +134,7 @@ fun ExpandableMatchCard(
                             Column {
                                 Text(text = match.time, color = Color.Black)
                                 Text(
-                                    text = "-",
+                                    text = match.match.status,
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
                                     color = Color.Black
                                 )
@@ -155,10 +151,62 @@ fun ExpandableMatchCard(
 
                             Spacer(modifier = Modifier.width(8.dp))
 
+                            // Team names (LEFT COLUMN)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(text = homeTeam, color = Color.Black)
                                 Text(text = awayTeam, color = Color.Black)
                             }
+
+                            // Scores column (FIXED 15.dp before icon)
+                            if (match.match.status == "FT") {
+                                Spacer(modifier = Modifier.width(15.dp))
+                                Column(
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier
+                                        .padding(end = 4.dp)
+                                        .align(Alignment.CenterVertically)
+                                ) {
+                                    Text(
+                                        text = match.match.scoreHome,
+                                        color = Color.Black,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = match.match.scoreAway,
+                                        color = Color.Black,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.width(15.dp))
+                            }
+
+                            // ✓ or ✗ icon
+                            if (match.result != null) {
+                                val correct = when (match.result) {
+                                    "ONE" -> match.selected == BetOption.ONE
+                                    "TWO" -> match.selected == BetOption.TWO
+                                    "X" -> match.selected == BetOption.X
+                                    else -> null
+                                }
+
+                                correct?.let { isCorrect ->
+                                    val icon = if (isCorrect) Icons.Default.Check else Icons.Default.Close
+                                    val iconTint = if (isCorrect) Color.Green else Color.Red
+
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = if (isCorrect) "Corretta" else "Errata",
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .align(Alignment.CenterVertically),
+                                        tint = iconTint
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
 
                             Box(
                                 modifier = Modifier
@@ -168,93 +216,33 @@ fun ExpandableMatchCard(
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                painter = painterResource(id = R.drawable.betclick),
-                                contentDescription = "Preferito",
-                                tint = Color.Unspecified,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .align(Alignment.CenterVertically)
-                                    .clickable {
-                                        selectedMatch = match
-                                    }
-                            )
+
+                            // Prediction label
+                            val predictionLabel = when (match.selected) {
+                                BetOption.ONE -> "1"
+                                BetOption.TWO -> "2"
+                                BetOption.X -> "X"
+                                else -> null
+                            }
+
+                            predictionLabel?.let { label ->
+                                Text(
+                                    text = label,
+                                    modifier = Modifier
+                                        .align(Alignment.CenterVertically)
+                                        .padding(start = 8.dp),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color.Black
+                                )
+                            }
                         }
+
                     }
                 }
 
-                selectedMatch?.let { selectedmatch ->
-                    BetDialog(
-                        selectedmatch = selectedmatch,
-                        teamNames = teamNames,
-                        onDismiss = { selectedMatch = null },
-                        onConfirm = { selected ->
-                            selectedMatch = null
-                        }
-                    )
-                }
+
             }
         }
     }
 }
 
-@Composable
-fun BetDialog(
-    selectedmatch: MatchPrediction,
-    teamNames: Map<String, String>,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit
-) {
-    var selected by remember { mutableStateOf<String?>(null) }
-
-    val homeTeam = teamNames[selectedmatch.homeTeam] ?: selectedmatch.homeTeam
-    val awayTeam = teamNames[selectedmatch.awayTeam] ?: selectedmatch.awayTeam
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Row {
-                TextButton(onClick = onDismiss) { Text("Annulla") }
-                TextButton(
-                    onClick = { selected?.let { onConfirm(it) } },
-                    enabled = selected != null
-                ) {
-                    Text("Conferma")
-                }
-            }
-        },
-        title = {
-            Text(text = "Scegli il vincitore", style = MaterialTheme.typography.titleMedium)
-        },
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$homeTeam vs $awayTeam", fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    listOf("1" to homeTeam, "X" to "Pareggio", "2" to awayTeam).forEach { (symbol, label) ->
-                        val isSelected = selected == symbol
-                        val bgColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.LightGray
-
-                        Box(
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .weight(1f)
-                                .background(bgColor, RoundedCornerShape(8.dp))
-                                .clickable { selected = symbol }
-                                .padding(vertical = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = symbol, color = Color.White, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        },
-        shape = RoundedCornerShape(16.dp),
-        containerColor = MaterialTheme.colorScheme.surface
-    )
-}

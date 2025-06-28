@@ -24,6 +24,7 @@ import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.CountrySelectorRow
 import org.example.truescore.ui.components.LeagueWithMatchesSection
 import org.example.truescore.ui.components.LoadingSpinner
+import org.example.truescore.ui.components.SchedaCartFab
 import org.example.truescore.ui.components.SchedaCartIconWithDialog
 import java.time.LocalDate
 
@@ -120,7 +121,7 @@ fun HomeScreen(selectedDate: LocalDate) {
     }
 
     // Scheda dialog cart
-    SchedaCartIconWithDialog(
+    SchedaCartFab(
         selections = betSelections,
         onConfirm = {
             user?.email?.let {

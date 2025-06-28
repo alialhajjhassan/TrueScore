@@ -17,17 +17,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
-        //FirebaseAuth.getInstance().signOut()
-        //getGoogleSignInClient(this).signOut()
+//        FirebaseAuth.getInstance().signOut()
+//        getGoogleSignInClient(this).signOut()
         setContent {
             val isUserLoggedIn = FirebaseAuth.getInstance().currentUser != null
             var loggedIn by remember { mutableStateOf(isUserLoggedIn) }
+            var isDarkTheme by remember { mutableStateOf(false) }
 
-            TrueScoreTheme(dynamicColor = false) {
-                AppNavigation(loggedIn, onLogout = {
-                    FirebaseAuth.getInstance().signOut()
-                    getGoogleSignInClient(this).signOut()
-                    loggedIn = false
+
+            TrueScoreTheme(dynamicColor = false,darkTheme = isDarkTheme) {
+                AppNavigation(loggedIn, darkTheme = isDarkTheme,   onToggleTheme = {
+                    isDarkTheme = !isDarkTheme
                 })
             }
         }

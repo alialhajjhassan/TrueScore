@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import org.example.truescore.ui.profile.data.ProfileImage
-import org.example.truescore.ui.profile.data.ProfileImageDao
+import org.example.truescore.data.entity.ProfileImage
+import org.example.truescore.data.dao.ProfileImageDao
+import org.example.truescore.data.entity.UserEntity
 
-@Database(entities = [ProfileImage::class], version = 1)
+@Database(entities = [ProfileImage::class,UserEntity::class], version = 2
+,exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun profileImageDao(): ProfileImageDao
 
@@ -21,7 +23,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "profile_db"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration()
+                    .build().also { INSTANCE = it }
             }
         }
     }
