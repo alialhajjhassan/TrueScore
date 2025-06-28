@@ -1,6 +1,7 @@
 package org.example.truescore.ui.leaderboard
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +31,6 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         modifier = Modifier
-            .fillMaxWidth()
             .padding(horizontal = 8.dp)
     ) {
         Row(
@@ -46,6 +46,7 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
                 Text(
                     text = medal,
                     style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
@@ -63,5 +64,6 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
         }
     }
 
+    Spacer(modifier = Modifier.padding(8.dp))
 }
 
