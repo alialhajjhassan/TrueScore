@@ -109,7 +109,7 @@ dependencies {
     testImplementation libs.turbine
 
     testImplementation(libs.kotlinx.coroutines.test.vversion)
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.1")
+    testImplementation(libs.kotlinx.coroutines.test.v171)
 
 
 
