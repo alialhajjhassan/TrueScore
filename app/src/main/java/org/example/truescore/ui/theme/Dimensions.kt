@@ -3,7 +3,7 @@ package org.example.truescore.ui.theme
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-object spacing {
+object Spacing {
     val extraExtraSmall: Dp = 2.dp
     val extraSmall: Dp = 4.dp
     val small: Dp = 8.dp
@@ -17,7 +17,7 @@ object spacing {
     val giant: Dp = 300.dp
 }
 
-object weight {
+object Weight {
     val one: Float = 1f
     val two: Float = 2f
     val three: Float = 3f

@@ -32,7 +32,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import org.example.truescore.R
 import org.example.truescore.data.model.BetSelection
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 
 @Composable
@@ -142,7 +142,7 @@ fun SchedaCartFab(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(spacing.medium),
+            .padding(Spacing.medium),
         contentAlignment = Alignment.BottomEnd
     ) {
         FloatingActionButton(

@@ -1,6 +1,7 @@
 package org.example.truescore.ui.leaderboard
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,8 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.example.truescore.data.model.UserStats
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 @Composable
 fun LeaderboardItem(user: UserStats, rank: Int) {
@@ -24,19 +26,19 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
     }
 
     Card(
-        shape = RoundedCornerShape(spacing.medium),
-        elevation = CardDefaults.cardElevation(spacing.small),
+        shape = RoundedCornerShape(Spacing.medium),
+        elevation = CardDefaults.cardElevation(Spacing.small),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = spacing.small)
+            .padding(horizontal = Spacing.small)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.mediumPlus),
+                .padding(horizontal = Spacing.medium, vertical = Spacing.mediumPlus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -46,7 +48,7 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
                 Text(
                     text = medal,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(end = spacing.mediumPlus)
+                    modifier = Modifier.padding(end = Spacing.mediumPlus)
                 )
 
                 Text(
@@ -63,5 +65,6 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
         }
     }
 
+    Spacer(modifier = Modifier.padding(8.dp))
 }
 

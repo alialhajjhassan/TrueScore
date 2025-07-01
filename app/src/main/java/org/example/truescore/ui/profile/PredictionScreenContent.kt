@@ -30,7 +30,7 @@ import org.example.truescore.ui.components.TopBarPrediction
 import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.profile.components.ExpandableMatchCard
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 import java.time.LocalDate
 
 
@@ -94,7 +94,7 @@ fun PredictionScreenContent(
                         contentDescription = context.getString(R.string.no_predictions),
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(spacing.extraExtraLarge)
+                            .padding(Spacing.extraExtraLarge)
                             .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding)
                     )
@@ -103,7 +103,7 @@ fun PredictionScreenContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
-                            .padding(top = spacing.medium, start = spacing.mediumPlus, end = spacing.mediumPlus)
+                            .padding(top = Spacing.medium, start = Spacing.mediumPlus, end = Spacing.mediumPlus)
                     ) {
                         res.forEach { group ->
                             item {
@@ -112,7 +112,7 @@ fun PredictionScreenContent(
                                     leagueName = group.leagueName,
                                     matches = group.predictions
                                 )
-                                Spacer(modifier = Modifier.height(spacing.mediumPlus))
+                                Spacer(modifier = Modifier.height(Spacing.mediumPlus))
                             }
                         }
                     }

@@ -28,14 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.example.truescore.R
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.data.model.BetSelection
 import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.League
 import org.example.truescore.domain.state.MatchUiState
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 @Composable
 fun LeagueWithMatchesSection(
@@ -62,7 +61,7 @@ fun LeagueWithMatchesSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(spacing.extraSmall)
+            .padding(Spacing.extraSmall)
     ) {
         Card(
             modifier = Modifier
@@ -73,13 +72,13 @@ fun LeagueWithMatchesSection(
                 },
             colors = CardDefaults.cardColors(
                 containerColor = cardBackgroundColor),
-            elevation = CardDefaults.cardElevation(spacing.extraExtraSmall),
-            shape = RoundedCornerShape(spacing.mediumPlus)
+            elevation = CardDefaults.cardElevation(Spacing.extraExtraSmall),
+            shape = RoundedCornerShape(Spacing.mediumPlus)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(spacing.mediumPlus),
+                    .padding(Spacing.mediumPlus),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -102,7 +101,7 @@ fun LeagueWithMatchesSection(
                 onLoadMatches(league, selectedDate)
             }
 
-            Spacer(modifier = Modifier.height(spacing.small))
+            Spacer(modifier = Modifier.height(Spacing.small))
 
             when (matchState) {
                 is MatchUiState.Loading -> {
@@ -111,19 +110,19 @@ fun LeagueWithMatchesSection(
                             .fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.padding(spacing.small))
+                        CircularProgressIndicator(modifier = Modifier.padding(Spacing.small))
                     }
                 }
 
                 is MatchUiState.Error -> Text(context.getString(R.string.error_with_message, matchState.message),
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(spacing.small)
+                    modifier = Modifier.padding(Spacing.small)
                 )
 
                 is MatchUiState.Success -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                         if(matchState.data.isEmpty()) {
-                            Spacer(modifier = Modifier.height(spacing.small))
+                            Spacer(modifier = Modifier.height(Spacing.small))
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize(),
@@ -145,7 +144,7 @@ fun LeagueWithMatchesSection(
                     }
                 }
 
-                null -> Text(context.getString(R.string.tap_to_load_matches), modifier = Modifier.padding(spacing.small))
+                null -> Text(context.getString(R.string.tap_to_load_matches), modifier = Modifier.padding(Spacing.small))
             }
         }
     }
