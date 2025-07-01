@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 @Composable
 fun LeaderboardDialog(
@@ -41,7 +41,7 @@ fun LeaderboardDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = spacing.small),
+                    .padding(end = Spacing.small),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -73,7 +73,7 @@ fun LeaderboardDialog(
                         )
                     } else {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(spacing.small),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.small),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             itemsIndexed(topUsers) { index, user ->

@@ -39,8 +39,8 @@ import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.MatchCard
 import org.example.truescore.ui.components.TeamSearchBar
-import org.example.truescore.ui.theme.spacing
-import org.example.truescore.ui.theme.weight
+import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.Weight
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,7 +64,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
         viewModel.loadUserBets(email, selectedDate)
     }
 
-    Column(modifier = Modifier.padding(spacing.medium)) {
+    Column(modifier = Modifier.padding(Spacing.medium)) {
 
         // --- Search Bar ---
         TeamSearchBar(
@@ -74,12 +74,12 @@ fun FavouritesScreen(selectedDate: LocalDate) {
             onTeamSelected = { team -> viewModel.toggleFavourite(team.id) }
         )
 
-        Spacer(modifier = Modifier.height(spacing.large))
+        Spacer(modifier = Modifier.height(Spacing.large))
 
         Text(
             text = context.getString(R.string.favourite_teams),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = spacing.small),
+            modifier = Modifier.padding(bottom = Spacing.small),
             color = MaterialTheme.colorScheme.onBackground
         )
 
@@ -105,7 +105,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                         )
                     )
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(spacing.mediumPlus)) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.mediumPlus)) {
                         items(favs) { team ->
                             var expandedCard by remember { mutableStateOf(false) }
 
@@ -116,7 +116,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     ElevatedCard(
-                                        modifier = Modifier.weight(weight.full),
+                                        modifier = Modifier.weight(Weight.full),
                                         colors = CardDefaults.elevatedCardColors(MaterialTheme.colorScheme.surfaceVariant),
                                         shape = MaterialTheme.shapes.medium,
                                         elevation = CardDefaults.elevatedCardElevation()
@@ -133,24 +133,24 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                         )
                                                     }
                                                 }
-                                                .padding(horizontal = spacing.medium, vertical = spacing.mediumPlus),
+                                                .padding(horizontal = Spacing.medium, vertical = Spacing.mediumPlus),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
                                                 text = team.teamName,
                                                 style = MaterialTheme.typography.titleMedium,
-                                                modifier = Modifier.weight(weight.full),
+                                                modifier = Modifier.weight(Weight.full),
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Icon(
                                                 imageVector = Icons.Default.ExpandMore,
                                                 contentDescription = context.getString(R.string.expand_matches),
-                                                modifier = Modifier.padding(start = spacing.small),
+                                                modifier = Modifier.padding(start = Spacing.small),
                                                 tint = MaterialTheme.colorScheme.onSurface
                                             )
 
-                                            Spacer(modifier = Modifier.width(spacing.small))
+                                            Spacer(modifier = Modifier.width(Spacing.small))
 
                                             IconButton(
                                                 onClick = { viewModel.toggleFavourite(team.id) },
@@ -191,8 +191,8 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                     } else {
                                                         Column(
                                                             modifier = Modifier.padding(
-                                                                horizontal = spacing.medium,
-                                                                vertical = spacing.small
+                                                                horizontal = Spacing.medium,
+                                                                vertical = Spacing.small
                                                             )
                                                         ) {
                                                             matchesForTeam.filter {
@@ -203,7 +203,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                                     alreadyPlacedBets = bets,
                                                                     alwaysDisabled = true
                                                                 )
-                                                                Spacer(modifier = Modifier.height(spacing.small))
+                                                                Spacer(modifier = Modifier.height(Spacing.small))
                                                             }
                                                         }
                                                     }

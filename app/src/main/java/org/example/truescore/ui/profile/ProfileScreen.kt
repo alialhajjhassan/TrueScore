@@ -53,8 +53,8 @@ import org.example.truescore.ui.components.Switch
 import org.example.truescore.ui.navigation.Routes
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.LocalExtendedColors
-import org.example.truescore.ui.theme.spacing
-import org.example.truescore.ui.theme.weight
+import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.Weight
 import org.example.truescore.utils.getGoogleSignInClient
 
 
@@ -99,7 +99,7 @@ fun ProfileScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = spacing.medium),
+                .padding(top = Spacing.medium),
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
@@ -113,7 +113,7 @@ fun ProfileScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(screenHeight * weight.half),
+                .height(screenHeight * Weight.half),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -128,8 +128,8 @@ fun ProfileScreen(
                     showDialog = true
                 },
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.padding(top = spacing.giant),
-                border = BorderStroke(spacing.extraExtraSmall, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.padding(top = Spacing.giant),
+                border = BorderStroke(Spacing.extraExtraSmall, MaterialTheme.colorScheme.primary),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.primary
@@ -141,7 +141,7 @@ fun ProfileScreen(
 
             Box(
                 modifier = Modifier
-                    .size(spacing.extraExtraExtraLarge)
+                    .size(Spacing.extraExtraExtraLarge)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
@@ -164,7 +164,7 @@ fun ProfileScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(spacing.large))
+        Spacer(modifier = Modifier.height(Spacing.large))
 
 
         ProfileOptionCard(
@@ -174,11 +174,11 @@ fun ProfileScreen(
                 { navController.navigate(Routes.PREDICTION) }
         )
 
-        Spacer(modifier = Modifier.height(spacing.large))
+        Spacer(modifier = Modifier.height(Spacing.large))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium),
+                .padding(horizontal = Spacing.medium),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -190,7 +190,7 @@ fun ProfileScreen(
             Switch(isDarkTheme, onToggleTheme)
         }
 
-        Spacer(modifier = Modifier.weight(weight.quarter))
+        Spacer(modifier = Modifier.weight(Weight.quarter))
         ProfileOptionCard(
             title = context.getString(R.string.logout),
             onClick = {
@@ -215,7 +215,7 @@ fun ProfileScreen(
             iconColor = extendedColors.warning
 
         )
-        Spacer(modifier = Modifier.height(spacing.extraExtraSmall))
+        Spacer(modifier = Modifier.height(Spacing.extraExtraSmall))
 
     }
     if (showDialog) {

@@ -21,6 +21,7 @@ import org.example.truescore.ui.favourites.FavouritesScreen
 import org.example.truescore.ui.home.HomeScreen
 import org.example.truescore.ui.leaderboard.LeaderboardDialog
 import org.example.truescore.ui.profile.ProfileScreen
+import org.example.truescore.ui.streak.StreakScreen
 import org.example.truescore.utils.getGoogleSignInClient
 import java.time.LocalDate
 
@@ -33,7 +34,7 @@ fun MainNavGraph(
     darkTheme: Boolean
 ) {
     val bottomNavController = rememberNavController()
-    val bottomBarScreens = listOf(Screen.Home.route, Screen.Favourites.route, Screen.Profile.route)
+    val bottomBarScreens = listOf(Screen.Home.route, Screen.Favourites.route, Screen.Streak.route, Screen.Profile.route)
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showLeaderboard by remember { mutableStateOf(false) }
     val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
@@ -64,7 +65,7 @@ fun MainNavGraph(
                         popUpTo(Routes.APP) { inclusive = true }
                     }}
                 )
-                    "profile" -> TopBar(
+                    "profile", "streak" -> TopBar(
                     onDateSelected = {newDate -> selectedDate = newDate},
                     onLeaderboardClick = { showLeaderboard = true },
                     onLogoutClick = { navController.navigate(Routes.LOGIN) {
@@ -83,6 +84,7 @@ fun MainNavGraph(
         ) {
             composable("home") { HomeScreen(selectedDate) }
             composable("favourites") { FavouritesScreen(selectedDate) }
+            composable("streak") { StreakScreen(2, 5) }
             composable("profile") {
                 ProfileScreen(
                     isDarkTheme = darkTheme,

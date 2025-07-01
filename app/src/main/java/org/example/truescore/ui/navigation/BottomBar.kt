@@ -7,25 +7,22 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.unit.dp
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 
 @Composable
 fun BottomBar(navController: NavHostController) {
-    val screens = listOf(Screen.Home, Screen.Favourites, Screen.Profile)
+    val screens = listOf(Screen.Home, Screen.Favourites, Screen.Streak, Screen.Profile)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = spacing.small,
+        tonalElevation = Spacing.small,
     ) {
         screens.forEach { screen ->
             NavigationBarItem(

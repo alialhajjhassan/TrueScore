@@ -26,7 +26,7 @@ import org.example.truescore.ui.components.CountrySelectorRow
 import org.example.truescore.ui.components.LeagueWithMatchesSection
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.SchedaCartFab
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 import java.time.LocalDate
 
 
@@ -63,9 +63,9 @@ fun HomeScreen(selectedDate: LocalDate) {
 
     Column(modifier = Modifier
         .fillMaxSize()
-        .padding(spacing.medium)) {
+        .padding(Spacing.medium)) {
 
-        Spacer(Modifier.height(spacing.medium))
+        Spacer(Modifier.height(Spacing.medium))
 
         // Country Selector
         when (countryState) {
@@ -81,7 +81,7 @@ fun HomeScreen(selectedDate: LocalDate) {
             }
         }
 
-        Spacer(Modifier.height(spacing.medium))
+        Spacer(Modifier.height(Spacing.medium))
 
         // League and Matches using the new component
         when (leagueState) {
@@ -89,7 +89,7 @@ fun HomeScreen(selectedDate: LocalDate) {
             is MatchUiState.Error -> Text( text = stringResource(id = R.string.error_with_message, (leagueState as MatchUiState.Error).message))
             is MatchUiState.Success -> {
                 val leagues = (leagueState as MatchUiState.Success).data
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                     items(leagues, key = { it.id }) { league ->
                         LeagueWithMatchesSection(
                             league = league,

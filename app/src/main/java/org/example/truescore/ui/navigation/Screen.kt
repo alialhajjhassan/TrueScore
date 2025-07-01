@@ -4,8 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen {
@@ -25,21 +24,16 @@ sealed class Screen {
         override val icon = Icons.Default.Favorite
     }
 
+    data object Streak : Screen() {
+        override val route = "streak"
+        override val label = "Streak"
+        override val icon = Icons.Default.Whatshot
+    }
+
     data object Profile : Screen() {
         override val route = "profile"
         override val label = "Profile"
         override val icon = Icons.Default.Person
     }
 
-    data object MyPredictions : Screen() {
-        override val route = "profile/my_predictions"
-        override val label = "My Predictions"
-        override val icon = Icons.Default.Star
-    }
-
-    data object Login : Screen() {
-        override val route = "login"
-        override val label = "Login"
-        override val icon = Icons.Default.Policy // Aggiungi l'icona appropriata qui
-    }
 }

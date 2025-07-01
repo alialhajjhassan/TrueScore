@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import coil.compose.rememberAsyncImagePainter
 import org.example.truescore.data.model.Country
-import org.example.truescore.ui.theme.spacing
+import org.example.truescore.ui.theme.Spacing
 
 @Composable
 fun CountrySelectorRow(
@@ -33,7 +33,7 @@ fun CountrySelectorRow(
 ) {
     LazyRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.mediumPlus),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.mediumPlus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(countries, key = { it.id }) { country ->
@@ -46,15 +46,15 @@ fun CountrySelectorRow(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(spacing.extraExtraLarge)
+                        .size(Spacing.extraExtraLarge)
                         .clip(MaterialTheme.shapes.medium)
                         .border(
-                            width = if (isSelected) spacing.extraSmall else spacing.extraExtraSmall,
+                            width = if (isSelected) Spacing.extraSmall else Spacing.extraExtraSmall,
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                             shape = MaterialTheme.shapes.medium
                         )
                         .background(color = MaterialTheme.colorScheme.surface)
-                        .padding(spacing.small)
+                        .padding(Spacing.small)
                 ) {
                     Image(
                         painter = rememberAsyncImagePainter(model = country.logo),
@@ -66,7 +66,7 @@ fun CountrySelectorRow(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(spacing.extraSmall))
+                Spacer(modifier = Modifier.height(Spacing.extraSmall))
 
                 Text(
                     text = country.name,
