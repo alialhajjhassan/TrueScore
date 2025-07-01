@@ -24,7 +24,7 @@
     <string name="navigate">Navigate</string>
     <string name="welcome">Welcome</string>
     <string name="sign_in_to_continue">Sign in to continue</string>
-    <string name="login_with_google">Login with Google</string>
+    <string name="login_with_google">Continue with Google</string>
     <string name="no_internet_connection">No internet connection.</string>
     <string name="login_failed">Login failed: %1$s</string>
     <string name="open_bet_screen">Open bet screen</string>

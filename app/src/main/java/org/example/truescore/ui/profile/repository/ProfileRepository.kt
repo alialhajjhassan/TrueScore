@@ -7,7 +7,6 @@ import org.example.truescore.ui.profile.model.MatchPrediction
 class ProfileRepository(
     private val localRepo: LocalProfileRepository,
     private val cloudRepo: CloudProfileRepository,
-    private val userId: String
 ) {
 
 

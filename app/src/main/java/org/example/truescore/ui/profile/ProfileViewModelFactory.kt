@@ -12,7 +12,6 @@ import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 
 class ProfileViewModelFactory(
     private val application: Application,
-    private val userId: String,
     private val email: String,
     private val displayName: String
 ) : ViewModelProvider.AndroidViewModelFactory(application) {
@@ -23,7 +22,6 @@ class ProfileViewModelFactory(
         val repository = ProfileRepository(
             LocalProfileRepository(localDao),
             CloudProfileRepository(db),
-            userId
         )
         return ProfileViewModel(application, repository,email,displayName) as T
     }
