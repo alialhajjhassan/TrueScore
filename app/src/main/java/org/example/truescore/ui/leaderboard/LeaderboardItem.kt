@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.example.truescore.data.model.UserStats
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 
 @Composable
 fun LeaderboardItem(user: UserStats, rank: Int) {
@@ -38,7 +39,7 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.medium, vertical = Spacing.mediumPlus),
+                .padding(horizontal = Spacing.medium, vertical = SpecificSpacing.smallMedium),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -48,7 +49,7 @@ fun LeaderboardItem(user: UserStats, rank: Int) {
                 Text(
                     text = medal,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(end = Spacing.mediumPlus)
+                    modifier = Modifier.padding(end = SpecificSpacing.smallMedium)
                 )
 
                 Text(

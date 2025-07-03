@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import coil.compose.rememberAsyncImagePainter
 import org.example.truescore.data.model.Country
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 
 @Composable
 fun CountrySelectorRow(
@@ -33,7 +34,7 @@ fun CountrySelectorRow(
 ) {
     LazyRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.mediumPlus),
+        horizontalArrangement = Arrangement.spacedBy(SpecificSpacing.smallMedium),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(countries, key = { it.id }) { country ->
@@ -46,10 +47,10 @@ fun CountrySelectorRow(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(Spacing.extraExtraLarge)
+                        .size(SpecificSpacing.extraExtraLarge)
                         .clip(MaterialTheme.shapes.medium)
                         .border(
-                            width = if (isSelected) Spacing.extraSmall else Spacing.extraExtraSmall,
+                            width = if (isSelected) Spacing.extraSmall else SpecificSpacing.extraExtraSmall,
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                             shape = MaterialTheme.shapes.medium
                         )

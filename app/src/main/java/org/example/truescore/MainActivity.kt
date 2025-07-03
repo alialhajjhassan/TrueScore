@@ -9,16 +9,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import dagger.hilt.android.AndroidEntryPoint
 import org.example.truescore.ui.navigation.AppNavigation
 import org.example.truescore.ui.theme.TrueScoreTheme
 import org.example.truescore.utils.getGoogleSignInClient
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
-//        FirebaseAuth.getInstance().signOut()
-//        getGoogleSignInClient(this).signOut()
         setContent {
             val isUserLoggedIn = FirebaseAuth.getInstance().currentUser != null
             var loggedIn by remember { mutableStateOf(isUserLoggedIn) }

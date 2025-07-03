@@ -40,6 +40,7 @@ import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.MatchCard
 import org.example.truescore.ui.components.TeamSearchBar
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 import org.example.truescore.ui.theme.Weight
 import java.time.LocalDate
 
@@ -105,7 +106,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                         )
                     )
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.mediumPlus)) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(SpecificSpacing.smallMedium)) {
                         items(favs) { team ->
                             var expandedCard by remember { mutableStateOf(false) }
 
@@ -133,7 +134,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                                         )
                                                     }
                                                 }
-                                                .padding(horizontal = Spacing.medium, vertical = Spacing.mediumPlus),
+                                                .padding(horizontal = Spacing.medium, vertical = SpecificSpacing.smallMedium),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {

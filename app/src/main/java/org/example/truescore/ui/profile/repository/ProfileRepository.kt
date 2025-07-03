@@ -1,10 +1,12 @@
 package org.example.truescore.ui.profile.repository
 
 import android.graphics.Bitmap
+import kotlinx.coroutines.flow.Flow
 import org.example.truescore.data.entity.UserEntity
 import org.example.truescore.ui.profile.model.MatchPrediction
+import javax.inject.Inject
 
-class ProfileRepository(
+class ProfileRepository @Inject constructor(
     private val localRepo: LocalProfileRepository,
     private val cloudRepo: CloudProfileRepository,
 ) {
@@ -12,7 +14,7 @@ class ProfileRepository(
 
 
 
-    suspend fun getPredictions(date: String,userId: String): List<MatchPrediction> {
+    suspend fun getPredictions(date: String,userId: String):Flow<List<MatchPrediction>> {
         return cloudRepo.getMatchesForDate(date,userId)
     }
 

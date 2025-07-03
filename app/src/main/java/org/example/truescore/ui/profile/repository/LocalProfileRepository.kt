@@ -7,20 +7,10 @@ import org.example.truescore.data.entity.ProfileImage
 import org.example.truescore.data.dao.ProfileImageDao
 import org.example.truescore.data.entity.UserEntity
 import java.io.ByteArrayOutputStream
+import javax.inject.Inject
 
-class LocalProfileRepository(private val dao: ProfileImageDao) {
+class LocalProfileRepository @Inject constructor(private val dao: ProfileImageDao) {
 
-    suspend fun getProfileImage(): Bitmap? {
-        return dao.getProfileImage()?.imageBytes?.let {
-            BitmapFactory.decodeByteArray(it, 0, it.size)
-        }
-    }
-
-    suspend fun saveProfileImage(bitmap: Bitmap) {
-        val stream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-        dao.insertProfileImage(ProfileImage(imageBytes = stream.toByteArray()))
-    }
 
     suspend fun updateUsername(email: String, username: String) {
         dao.updateUsername(email, username)

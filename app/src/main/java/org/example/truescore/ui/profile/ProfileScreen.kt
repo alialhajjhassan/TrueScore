@@ -1,6 +1,5 @@
 package org.example.truescore.ui.profile
 
-import android.app.Application
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -40,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -49,7 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
@@ -60,6 +58,7 @@ import org.example.truescore.ui.navigation.Routes
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.LocalExtendedColors
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 import org.example.truescore.ui.theme.Weight
 import org.example.truescore.utils.getGoogleSignInClient
 
@@ -69,7 +68,8 @@ fun ProfileScreen(
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit,
     navBottom: NavHostController,
-    navController: NavHostController
+    navController: NavHostController,
+    viewModel: ProfileViewModel = hiltViewModel()
 
 ) {
     val extendedColors = LocalExtendedColors.current
@@ -78,18 +78,9 @@ fun ProfileScreen(
         LocalWindowInfo.current.containerSize.height.toDp()
     }
     val account =FirebaseAuth.getInstance().currentUser
-    val email = account?.email ?: return
-    val displayName = account.displayName
-    val photoUri = account.photoUrl
+    val photoUri = account?.photoUrl
     var showDialog by remember { mutableStateOf(false) }
     var newUsername by remember { mutableStateOf("") }
-    val viewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(
-            context.applicationContext as Application,
-            email,
-            displayName.toString()
-        )
-    )
     val currentUsername by viewModel.currentUsername.collectAsState()
 
 
@@ -132,8 +123,8 @@ fun ProfileScreen(
                     showDialog = true
                 },
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.padding(top = Spacing.giant),
-                border = BorderStroke(Spacing.extraExtraSmall, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.padding(top = SpecificSpacing.gigantic),
+                border = BorderStroke(SpecificSpacing.extraExtraSmall, MaterialTheme.colorScheme.primary),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.primary
@@ -145,7 +136,7 @@ fun ProfileScreen(
 
             Box(
                 modifier = Modifier
-                    .size(Spacing.extraExtraExtraLarge)
+                    .size(SpecificSpacing.ultraLarge)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
@@ -219,7 +210,7 @@ fun ProfileScreen(
             iconColor = extendedColors.warning
 
         )
-        Spacer(modifier = Modifier.height(Spacing.extraExtraSmall))
+        Spacer(modifier = Modifier.height(SpecificSpacing.extraExtraSmall))
 
     }
     if (showDialog) {

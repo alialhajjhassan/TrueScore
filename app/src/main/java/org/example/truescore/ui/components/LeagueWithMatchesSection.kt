@@ -35,6 +35,7 @@ import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.League
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 
 @Composable
 fun LeagueWithMatchesSection(
@@ -72,13 +73,13 @@ fun LeagueWithMatchesSection(
                 },
             colors = CardDefaults.cardColors(
                 containerColor = cardBackgroundColor),
-            elevation = CardDefaults.cardElevation(Spacing.extraExtraSmall),
-            shape = RoundedCornerShape(Spacing.mediumPlus)
+            elevation = CardDefaults.cardElevation(SpecificSpacing.extraExtraSmall),
+            shape = RoundedCornerShape(SpecificSpacing.smallMedium)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(Spacing.mediumPlus),
+                    .padding(SpecificSpacing.smallMedium),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {

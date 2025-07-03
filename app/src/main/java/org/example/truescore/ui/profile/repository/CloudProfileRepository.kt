@@ -1,65 +1,77 @@
 package org.example.truescore.ui.profile.repository
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.Base64
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.example.truescore.data.model.BetOption
+import org.example.truescore.data.model.Team
 import org.example.truescore.ui.profile.model.MatchPrediction
 import org.example.truescore.ui.profile.model.MatchPredictionInfo
 import org.example.truescore.ui.profile.model.UserAuth
-
-class CloudProfileRepository(private val firestore: FirebaseFirestore) {
-
+import javax.inject.Inject
 
 
+class CloudProfileRepository @Inject constructor(private val firestore: FirebaseFirestore) {
 
-    suspend fun getMatchesForDate(date: String, userId: String): List<MatchPrediction> {
-        return try {
-        val snapshot = firestore
+
+    fun getMatchesForDate(date: String, userId: String): Flow<List<MatchPrediction>> = callbackFlow {
+        val listenerRegistration: ListenerRegistration = firestore
             .collection("bets")
             .document(userId)
             .collection("dates")
             .document(date)
             .collection("selections")
-            .get()
-            .await()
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                launch {
+                    val matches = snapshot.documents.mapNotNull { doc ->
+                        try {
+                            val homeTeamAbbr = doc.getString("homeTeam") ?: return@mapNotNull null
+                            val awayTeamAbbr = doc.getString("awayTeam") ?: return@mapNotNull null
+                            val time = doc.getString("time") ?: ""
+                            val leagueId = doc.getString("leagueId") ?: ""
+                            val leagueName = doc.getString("leagueName") ?: ""
+                            val selectedStr = doc.getString("selected") ?: ""
+                            val selected = BetOption.valueOf(selectedStr)
+                            val matchId = doc.getString("matchId") ?: ""
 
-        return snapshot.documents.mapNotNull { doc ->
-            try {
-            val homeTeam = doc.getString("homeTeam") ?: return@mapNotNull null
-            val awayTeam = doc.getString("awayTeam") ?: return@mapNotNull null
-            val time = doc.getString("time") ?: ""
-            val leagueId = doc.getString("leagueId") ?: ""
-            val leagueName = doc.getString("leagueName") ?: ""
-            val selectedStr = doc.getString("selected") ?: ""
-            val selected = BetOption.valueOf(selectedStr)
-            val matchId = doc.getString("matchId") ?: ""
-            val result = doc.getString("result") ?: ""
+                            val homeTeam: Team? = getTeamByAbbreviation(homeTeamAbbr)
+                            val awayTeam: Team? = getTeamByAbbreviation(awayTeamAbbr)
 
 
-            val matchPrediction = getMatchByDateAndMatchId(date, matchId);
+                            val matchPrediction = getMatchByDateAndMatchId(date, matchId);
 
-            MatchPrediction(
-                homeTeam = homeTeam,
-                awayTeam = awayTeam,
-                leagueId = leagueId,
-                leagueName = leagueName,
-                match = matchPrediction,
-                selected = selected,
-                time = time,
-                result = result
-            )
-            }catch (e: Exception){
-                null
+                            MatchPrediction(
+                                homeTeam = homeTeam?.teamName ?: homeTeamAbbr,
+                                awayTeam = awayTeam?.teamName ?: homeTeamAbbr,
+                                leagueId = leagueId,
+                                leagueName = leagueName,
+                                match = matchPrediction,
+                                selected = selected,
+                                time = time,
+                                logoHome = homeTeam?.teamIcon ?: awayTeam?.teamIcon ?: "",
+                                logoAway = awayTeam?.teamIcon ?: homeTeam?.teamIcon ?: ""
+                            )
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+                    trySend(matches)
+                }
             }
-            }
-        } catch (e: Exception) {
-            emptyList()
+        awaitClose {
+            listenerRegistration.remove()
         }
     }
+
+
 
     suspend fun getMatchByDateAndMatchId(date: String, matchId: String): MatchPredictionInfo {
         return try {
@@ -68,7 +80,11 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             .document(date)
             .collection("matches")
 
-        val match = matchRef.whereEqualTo("id", matchId).get().await().documents[0]
+            val documents = matchRef.whereEqualTo("id", matchId).get().await().documents
+            if (documents.isEmpty()) {
+                throw NoSuchElementException("Match with ID $matchId not found for date $date")
+            }
+        val match = documents[0]
         return MatchPredictionInfo(
             matchId = matchId,
             scoreHome = match["scoreHome"].toString(),
@@ -112,5 +128,20 @@ class CloudProfileRepository(private val firestore: FirebaseFirestore) {
             null
         }
     }
+
+    internal  suspend fun getTeamByAbbreviation(abbreviatedName: String): Team? {
+        return try {
+            val result = firestore.collection("teams")
+                .whereEqualTo("abbreviatedName", abbreviatedName)
+                .limit(1)
+                .get()
+                .await()
+
+            result.documents.firstOrNull()?.toObject(Team::class.java)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
 
 }

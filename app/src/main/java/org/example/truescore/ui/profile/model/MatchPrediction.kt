@@ -10,7 +10,8 @@ data class MatchPrediction(
     val match: MatchPredictionInfo,
     val selected: BetOption,
     val time: String = "",
-    val result: String = ""
+    val logoHome: String = "",
+    val logoAway: String = ""
 )
 
 data class MatchPredictionInfo(

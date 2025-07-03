@@ -1,6 +1,5 @@
 package org.example.truescore.ui.profile
 
-import android.app.Application
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.R
@@ -28,38 +27,30 @@ import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.TopBarPrediction
 import org.example.truescore.ui.leaderboard.LeaderboardDialog
+import org.example.truescore.ui.prediction.PredictionViewModel
 import org.example.truescore.ui.profile.components.ExpandableMatchCard
-import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.Spacing
+import org.example.truescore.ui.theme.SpecificSpacing
 import java.time.LocalDate
 
 
 @Composable
 fun PredictionScreenContent(
-    navController: NavController
+    navController: NavController,
+    viewModel: PredictionViewModel = hiltViewModel()
 ) {
 
     var showLeaderboard by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     val account = FirebaseAuth.getInstance().currentUser
     val email = account?.email ?: return
-    val displaName = account.displayName ?: return
+    val displayName = account.displayName ?: return
     val context = LocalContext.current
-
-    val viewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(
-            context.applicationContext as Application,
-            userId = "userId",
-            email = email,
-            displayName = displaName
-        )
-    )
 
 
     LaunchedEffect(selectedDate) {
-        viewModel.loadGroupedPredictions(selectedDate.toString(), email)
+        viewModel.loadGroupedPredictions(selectedDate.toString())
     }
-
 
     Scaffold(
         topBar = {
@@ -94,7 +85,7 @@ fun PredictionScreenContent(
                         contentDescription = context.getString(R.string.no_predictions),
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(Spacing.extraExtraLarge)
+                            .padding(SpecificSpacing.extraExtraLarge)
                             .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding)
                     )
@@ -103,16 +94,15 @@ fun PredictionScreenContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
-                            .padding(top = Spacing.medium, start = Spacing.mediumPlus, end = Spacing.mediumPlus)
+                            .padding(top = Spacing.medium, start = SpecificSpacing.smallMedium, end = SpecificSpacing.smallMedium)
                     ) {
                         res.forEach { group ->
                             item {
                                 ExpandableMatchCard(
-                                    leagueLogo = R.drawable.seriec,
                                     leagueName = group.leagueName,
                                     matches = group.predictions
                                 )
-                                Spacer(modifier = Modifier.height(Spacing.mediumPlus))
+                                Spacer(modifier = Modifier.height(SpecificSpacing.smallMedium))
                             }
                         }
                     }

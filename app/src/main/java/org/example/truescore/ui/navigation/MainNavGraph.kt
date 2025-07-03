@@ -84,7 +84,7 @@ fun MainNavGraph(
         ) {
             composable("home") { HomeScreen(selectedDate) }
             composable("favourites") { FavouritesScreen(selectedDate) }
-            composable("streak") { StreakScreen(2, 5) }
+            composable("streak") { StreakScreen() }
             composable("profile") {
                 ProfileScreen(
                     isDarkTheme = darkTheme,
