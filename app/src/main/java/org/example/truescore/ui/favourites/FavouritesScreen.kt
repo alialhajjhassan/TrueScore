@@ -32,8 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.auth.FirebaseAuth
+import androidx.hilt.navigation.compose.hiltViewModel
 import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.LoadingSpinner
@@ -46,11 +45,9 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FavouritesScreen(selectedDate: LocalDate) {
-    val user = FirebaseAuth.getInstance().currentUser
-    val email = user?.email ?: ""
+fun FavouritesScreen(selectedDate: LocalDate
+,viewModel: FavouriteViewModel = hiltViewModel()) {
 
-    val viewModel: FavouriteViewModel = viewModel(factory = FavouriteViewModelFactory(email))
     val context = LocalContext.current
     val searchQuery by viewModel.searchQuery.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
@@ -58,11 +55,9 @@ fun FavouritesScreen(selectedDate: LocalDate) {
     val bets by viewModel.alreadyPlacedBets.collectAsState()
     val matches by viewModel.fullMatches.collectAsState()
 
-    //var expanded by remember { mutableStateOf(false) }
 
-    // Trigger initial data load
-    LaunchedEffect(email, selectedDate) {
-        viewModel.loadUserBets(email, selectedDate)
+    LaunchedEffect( selectedDate) {
+        viewModel.loadUserBets( selectedDate)
     }
 
     Column(modifier = Modifier.padding(Spacing.medium)) {
@@ -106,9 +101,10 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                         )
                     )
                 } else {
+                    var expandedCardId by remember { mutableStateOf<String?>(null) }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(SpecificSpacing.smallMedium)) {
                         items(favs) { team ->
-                            var expandedCard by remember { mutableStateOf(false) }
+                            val isExpanded = expandedCardId == team.id
 
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Row(
@@ -126,8 +122,8 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable {
-                                                    expandedCard = !expandedCard
-                                                    if (expandedCard) {
+                                                    expandedCardId = if (isExpanded) null else team.id
+                                                    if (!isExpanded) {
                                                         viewModel.getFullMatchesByTeamAndDateFlow(
                                                             team.id,
                                                             selectedDate.toString()
@@ -165,7 +161,7 @@ fun FavouritesScreen(selectedDate: LocalDate) {
                                             }
                                         }
 
-                                        if (expandedCard) {
+                                        if (isExpanded) {
                                             when (matches) {
                                                 is MatchUiState.Loading -> LoadingSpinner()
                                                 is MatchUiState.Error -> Text(

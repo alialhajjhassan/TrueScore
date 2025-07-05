@@ -5,7 +5,10 @@ import kotlinx.coroutines.flow.Flow
 import org.example.truescore.data.entity.UserEntity
 import org.example.truescore.ui.profile.model.MatchPrediction
 import javax.inject.Inject
+import javax.inject.Singleton
 
+
+@Singleton
 class ProfileRepository @Inject constructor(
     private val localRepo: LocalProfileRepository,
     private val cloudRepo: CloudProfileRepository,
@@ -14,7 +17,7 @@ class ProfileRepository @Inject constructor(
 
 
 
-    suspend fun getPredictions(date: String,userId: String):Flow<List<MatchPrediction>> {
+    fun getPredictions(date: String,userId: String):Flow<List<MatchPrediction>> {
         return cloudRepo.getMatchesForDate(date,userId)
     }
 
@@ -26,10 +29,6 @@ class ProfileRepository @Inject constructor(
         }
     }
 
-    suspend fun getUser(email: String): UserEntity? {
-        return localRepo.getUser(email)
-        // check cloud repo e poi local repo
-    }
 
     suspend fun loadUsername(email: String): String? {
         return try {
@@ -41,7 +40,6 @@ class ProfileRepository @Inject constructor(
                 localRepo.getUserFromRoom(email)?.username
             }
         } catch (e: Exception) {
-            // fallback locale
             localRepo.getUserFromRoom(email)?.username
         }
     }

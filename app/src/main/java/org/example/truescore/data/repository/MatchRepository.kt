@@ -15,8 +15,11 @@ import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.League
 import org.example.truescore.data.model.Match
 import org.example.truescore.data.model.Team
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class MatchRepository(private val db: FirebaseFirestore) {
+@Singleton
+class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
 
     fun getCountries(): Flow<List<Country>> = callbackFlow {
         val listener = db.collection("countries").addSnapshotListener { snapshot, error ->

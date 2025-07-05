@@ -8,7 +8,9 @@ import org.example.truescore.data.dao.ProfileImageDao
 import org.example.truescore.data.entity.UserEntity
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class LocalProfileRepository @Inject constructor(private val dao: ProfileImageDao) {
 
 
@@ -19,11 +21,5 @@ class LocalProfileRepository @Inject constructor(private val dao: ProfileImageDa
     suspend fun getUserFromRoom(email: String): UserEntity? {
         return dao.getUserByEmail(email)
     }
-
-
-    suspend fun getUser(email: String): UserEntity? {
-        return dao.getUserByEmail(email)
-    }
-
 
 }

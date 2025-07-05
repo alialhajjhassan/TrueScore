@@ -47,7 +47,13 @@
     <string name="match_datetime_format">%1$s • %2$s</string>
     <string name="search_teams">Search teams</string>
     <string name="back">Back</string>
-
+    <string name="winning_streak">Winning Streak</string>
+    <string name="best_winning_streak_title">Best Winning Streak of All Time: %1$d</string>
+    <string name="best_day_winning_bet">Best day winning bet: %1$s</string>
+    <string name="games_won_format">Games won: %1$d/%2$d</string>
+    <string name="games_won_percent">Games Won %</string>
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="best_winning_streak_icon">Best Winning Streak</string>
 
 
 

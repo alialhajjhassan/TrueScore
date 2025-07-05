@@ -2,6 +2,7 @@ package org.example.truescore.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,9 +16,17 @@ import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.League
 import org.example.truescore.data.repository.MatchRepository
 import org.example.truescore.domain.state.MatchUiState
+import org.example.truescore.ui.appmodule.USER_EMAIL
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Named
 
-class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val repository: MatchRepository,
+    @Named(USER_EMAIL) private val userEmail: String
+) : ViewModel() {
 
     private val _countryState = MutableStateFlow<MatchUiState<List<Country>>>(MatchUiState.Loading)
     val countryState: StateFlow<MatchUiState<List<Country>>> = _countryState.asStateFlow()
@@ -25,8 +34,10 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
     private val _leagueState = MutableStateFlow<MatchUiState<List<League>>>(MatchUiState.Loading)
     val leagueState: StateFlow<MatchUiState<List<League>>> = _leagueState.asStateFlow()
 
-    private val _matchStateMap = MutableStateFlow<Map<String, MatchUiState<List<FullMatch>>>>(emptyMap())
-    val matchStateMap: StateFlow<Map<String, MatchUiState<List<FullMatch>>>> = _matchStateMap.asStateFlow()
+    private val _matchStateMap =
+        MutableStateFlow<Map<String, MatchUiState<List<FullMatch>>>>(emptyMap())
+    val matchStateMap: StateFlow<Map<String, MatchUiState<List<FullMatch>>>> =
+        _matchStateMap.asStateFlow()
 
     private val _selectedCountryId = MutableStateFlow<String?>(null)
     val selectedCountryId: StateFlow<String?> = _selectedCountryId.asStateFlow()
@@ -80,14 +91,17 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
         viewModelScope.launch {
             _matchStateMap.update { it + (leagueId to MatchUiState.Loading) }
             try {
-                repository.getMatchesByLeagueAndDate(countryId, leagueId, date).collectLatest { matches ->
-                    _matchStateMap.update { current ->
-                        current + (leagueId to MatchUiState.Success(matches))
+                repository.getMatchesByLeagueAndDate(countryId, leagueId, date)
+                    .collectLatest { matches ->
+                        _matchStateMap.update { current ->
+                            current + (leagueId to MatchUiState.Success(matches))
+                        }
                     }
-                }
             } catch (e: Exception) {
                 _matchStateMap.update { current ->
-                    current + (leagueId to MatchUiState.Error(e.message ?: "Failed to load matches"))
+                    current + (leagueId to MatchUiState.Error(
+                        e.message ?: "Failed to load matches"
+                    ))
                 }
             }
         }
@@ -98,62 +112,69 @@ class HomeViewModel(private val repository: MatchRepository) : ViewModel() {
     }
 
 
-     /** now carries its date so we never lose “which day” */
+    /** now carries its date so we never lose “which day” */
     fun toggleBetSelection(match: FullMatch, selected: BetOption, date: String) {
         _betSelections.update { current ->
-           // look only at this match+date
-          val existing = current.find { it.matchId == match.match.id && it.date == date }
+            // look only at this match+date
+            val existing = current.find { it.matchId == match.match.id && it.date == date }
             val withoutThis = current.filterNot { it.matchId == match.match.id && it.date == date }
-             if (existing?.selected == selected) {
-               // un-select
-            withoutThis
-                } else {
-               withoutThis + BetSelection(
-                    matchId   = match.match.id,
-                  homeTeam  = match.homeTeam.abbreviatedName,
-                 awayTeam  = match.awayTeam.abbreviatedName,
-                    league    = match.league,
-                   time      = match.match.time,
-                  date      = date,
-                  selected  = selected
-               )
-              }
+            if (existing?.selected == selected) {
+                // un-select
+                withoutThis
+            } else {
+                withoutThis + BetSelection(
+                    matchId = match.match.id,
+                    homeTeam = match.homeTeam.abbreviatedName,
+                    awayTeam = match.awayTeam.abbreviatedName,
+                    league = match.league,
+                    time = match.match.time,
+                    date = date,
+                    selected = selected
+                )
             }
-       }
+        }
+    }
 
 
-    fun confirmBets(userEmail: String) {
-     // nothing to do if no bets at all
-       val all = betSelections.value
-      if (all.isEmpty()) return
-     // group by the date each BetSelection carries
-     val byDate: Map<String, List<BetSelection>> = all.groupBy { it.date }
+    fun confirmBets() {
+        // nothing to do if no bets at all
+        val all = betSelections.value
+        if (all.isEmpty()) return
+        // group by the date each BetSelection carries
+        val byDate: Map<String, List<BetSelection>> = all.groupBy { it.date }
 
-   // for each day, push its own batch
-      byDate.forEach { (date, betsForThatDay) ->
-          repository.saveUserBets(
-             userEmail = userEmail,
-             date      = date,
-            bets      = betsForThatDay,
-              onComplete = {
-                // once saved, mark as placed …
-               val updatedIds = _alreadyBetMatchIds.value.toMutableSet()
-            updatedIds.addAll(betsForThatDay.map { it.matchId })
-            _alreadyBetMatchIds.value = updatedIds
-             _alreadyPlacedBets.value += betsForThatDay
-               },
+        // for each day, push its own batch
+        byDate.forEach { (date, betsForThatDay) ->
+            repository.saveUserBets(
+                userEmail = userEmail,
+                date = date,
+                bets = betsForThatDay,
+                onComplete = {
+                    // once saved, mark as placed …
+                    val updatedIds = _alreadyBetMatchIds.value.toMutableSet()
+                    updatedIds.addAll(betsForThatDay.map { it.matchId })
+                    _alreadyBetMatchIds.value = updatedIds
+                    _alreadyPlacedBets.value += betsForThatDay
+                },
                 onError = { /* … */ }
-                    )
-           }
-
-         // clear the UI selections entirely once saved
-      _betSelections.value = emptyList()
+            )
         }
 
-    fun loadUserBets(userEmail: String, selectedDate: LocalDate) {
+        // clear the UI selections entirely once saved
+        _betSelections.value = emptyList()
+    }
+
+    fun loadUserBets(selectedDate: LocalDate) {
+
         viewModelScope.launch {
-            val bets = repository.getUserBetsForDate(userEmail, selectedDate.toString())
-            _alreadyPlacedBets.value = bets
+            try {
+                val bets = repository.getUserBetsForDate(userEmail, selectedDate.toString())
+                _alreadyPlacedBets.value = bets
+
+            } catch (e: Exception) {
+                // Log, fallback, oppure ignora (a seconda del caso d’uso)
+                _alreadyPlacedBets.value = emptyList() // oppure lascia invariato
+            }
         }
     }
 

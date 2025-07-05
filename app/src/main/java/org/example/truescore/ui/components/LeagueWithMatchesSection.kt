@@ -129,7 +129,7 @@ fun LeagueWithMatchesSection(
                                     .fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(context.getString(R.string.tap_to_load_matches))
+                                Text(context.getString(R.string.no_matches_found))
                             }
                         }
                         matchState.data.forEach { match ->
@@ -145,7 +145,7 @@ fun LeagueWithMatchesSection(
                     }
                 }
 
-                null -> Text(context.getString(R.string.tap_to_load_matches), modifier = Modifier.padding(Spacing.small))
+                null -> Text(context.getString(R.string.no_matches_found), modifier = Modifier.padding(Spacing.small))
             }
         }
     }

@@ -23,26 +23,4 @@ object ProfileModule {
     fun provideProfileImageDao(application: Application): ProfileImageDao {
         return AppDatabase.getDatabase(application).profileImageDao()
     }
-
-    @Provides
-    @Singleton
-    fun provideLocalProfileRepository(dao: ProfileImageDao): LocalProfileRepository {
-        return LocalProfileRepository(dao)
-    }
-
-    @Provides
-    @Singleton
-    fun provideCloudProfileRepository(firestore: FirebaseFirestore): CloudProfileRepository {
-        return CloudProfileRepository(firestore)
-    }
-
-    @Provides
-    @Singleton
-    fun provideProfileRepository(
-        localRepo: LocalProfileRepository,
-        cloudRepo: CloudProfileRepository
-    ): ProfileRepository {
-        return ProfileRepository(localRepo, cloudRepo)
-    }
-
 }

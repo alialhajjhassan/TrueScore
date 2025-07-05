@@ -11,13 +11,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.example.truescore.domain.state.MatchUiState
+import org.example.truescore.ui.appmodule.USER_EMAIL
 import org.example.truescore.ui.profile.model.LeagueGroupPrediction
 import org.example.truescore.ui.profile.repository.ProfileRepository
 import javax.inject.Inject
+import javax.inject.Named
 
 @HiltViewModel
 class PredictionViewModel @Inject constructor(
-    private val repository: ProfileRepository
+    private val repository: ProfileRepository,
+    @Named(USER_EMAIL) private val currentUserEmail: String
 ) : ViewModel() {
 
     private val _groupedPredictions =
@@ -25,10 +28,7 @@ class PredictionViewModel @Inject constructor(
     val groupedPredictions: StateFlow<MatchUiState<List<LeagueGroupPrediction>>> =
         _groupedPredictions.asStateFlow()
 
-    private val currentUserEmail: String
     init {
-        val account = FirebaseAuth.getInstance().currentUser
-        currentUserEmail = account?.email ?: ""
         if (currentUserEmail.isBlank()) {
             _groupedPredictions.value = MatchUiState.Error("Utente non loggato.")
         }
@@ -37,10 +37,6 @@ class PredictionViewModel @Inject constructor(
     fun loadGroupedPredictions(date: String) {
         viewModelScope.launch {
             _groupedPredictions.value = MatchUiState.Loading
-            if (currentUserEmail.isBlank()) {
-                _groupedPredictions.value = MatchUiState.Error("Email dell'utente non disponibile.")
-                return@launch
-            }
 
             repository.getPredictions(date, currentUserEmail)
                 .catch { e ->

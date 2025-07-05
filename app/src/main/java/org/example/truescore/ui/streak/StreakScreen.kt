@@ -47,13 +47,8 @@ import org.example.truescore.ui.theme.SpecificSpacing
 
 @Composable
 fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
-    val account = FirebaseAuth.getInstance().currentUser
-    val email = account?.email ?: return
     val context = LocalContext.current
 
-    LaunchedEffect(email) {
-        viewModel.startListeningToStreak(email)
-    }
 
     val uiState by viewModel.uiState.collectAsState()
 

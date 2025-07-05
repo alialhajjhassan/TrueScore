@@ -13,8 +13,10 @@ import org.example.truescore.ui.profile.model.MatchPrediction
 import org.example.truescore.ui.profile.model.MatchPredictionInfo
 import org.example.truescore.ui.profile.model.UserAuth
 import javax.inject.Inject
+import javax.inject.Singleton
 
 
+@Singleton
 class CloudProfileRepository @Inject constructor(private val firestore: FirebaseFirestore) {
 
 

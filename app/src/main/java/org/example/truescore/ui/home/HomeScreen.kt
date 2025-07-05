@@ -18,21 +18,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.auth.FirebaseAuth
+import androidx.hilt.navigation.compose.hiltViewModel
 import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.components.CountrySelectorRow
 import org.example.truescore.ui.components.LeagueWithMatchesSection
 import org.example.truescore.ui.components.LoadingSpinner
 import org.example.truescore.ui.components.SchedaCartFab
+import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.Spacing
 import java.time.LocalDate
 
 
 @Composable
-fun HomeScreen(selectedDate: LocalDate) {
-    val viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory())
+fun HomeScreen(selectedDate: LocalDate,
+               viewModel: HomeViewModel = hiltViewModel()) {
 
     val countryState by viewModel.countryState.collectAsState()
     val leagueState by viewModel.leagueState.collectAsState()
@@ -42,7 +42,6 @@ fun HomeScreen(selectedDate: LocalDate) {
     val alreadyPlacedBets by viewModel.alreadyPlacedBets.collectAsState()
 
 
-    val user = FirebaseAuth.getInstance().currentUser
 
     var expandedLeagues by rememberSaveable  { mutableStateOf(setOf<String>()) }
 
@@ -55,10 +54,8 @@ fun HomeScreen(selectedDate: LocalDate) {
         selectedCountryId?.let { viewModel.loadLeaguesForCountry(it) }
     }
 
-    LaunchedEffect(user?.email, selectedDate) {
-        user?.email?.let {
-            viewModel.loadUserBets(it, selectedDate)
-        }
+    LaunchedEffect(selectedDate) {
+            viewModel.loadUserBets(selectedDate)
     }
 
     Column(modifier = Modifier
@@ -126,9 +123,8 @@ fun HomeScreen(selectedDate: LocalDate) {
     SchedaCartFab(
         selections = betSelections,
         onConfirm = {
-            user?.email?.let {
-                viewModel.confirmBets(it)
-            }
+                viewModel.confirmBets()
+
         }
     )
 }

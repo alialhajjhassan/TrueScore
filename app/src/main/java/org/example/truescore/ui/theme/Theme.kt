@@ -50,6 +50,8 @@ val LocalExtendedColors = staticCompositionLocalOf {
     )
 }
 
+
+
 @Composable
 fun TrueScoreTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -66,6 +68,7 @@ fun TrueScoreTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
+
 
     MaterialTheme(
         colorScheme = colorScheme,

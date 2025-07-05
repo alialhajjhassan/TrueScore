@@ -13,7 +13,11 @@ import java.net.URL
 
 fun checkInternetAsync(onResult: (Boolean) -> Unit) {
     CoroutineScope(Dispatchers.IO).launch {
-        val result = hasInternetAccess()
+        val result = try {
+            hasInternetAccess()
+        } catch (e: Exception) {
+            false
+        }
         withContext(Dispatchers.Main) {
             onResult(result)
         }
@@ -45,6 +49,8 @@ fun hasInternetAccess(): Boolean {
                                      capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
                                      capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
  }
+
+
 
 
 

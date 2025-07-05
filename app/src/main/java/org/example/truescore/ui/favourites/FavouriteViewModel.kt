@@ -2,6 +2,7 @@ package org.example.truescore.ui.favourites
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,9 +15,15 @@ import org.example.truescore.data.model.FullMatch
 import org.example.truescore.data.model.Team
 import org.example.truescore.data.repository.MatchRepository
 import org.example.truescore.domain.state.MatchUiState
+import org.example.truescore.ui.appmodule.USER_EMAIL
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Named
 
-class FavouriteViewModel(private val repo: FavouriteRepository, private val matchRepository: MatchRepository, private val userEmail: String) : ViewModel() {
+@HiltViewModel
+class FavouriteViewModel @Inject constructor (private val repo: FavouriteRepository,
+                                              private val matchRepository: MatchRepository,
+                                              @Named(USER_EMAIL) private val userEmail: String) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
@@ -62,7 +69,7 @@ class FavouriteViewModel(private val repo: FavouriteRepository, private val matc
         }
     }
 
-    fun loadUserBets(userEmail: String, selectedDate: LocalDate) {
+    fun loadUserBets(selectedDate: LocalDate) {
         viewModelScope.launch {
             val bets = matchRepository.getUserBetsForDate(userEmail, selectedDate.toString())
             _alreadyPlacedBets.value = bets

@@ -13,8 +13,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
 import org.example.truescore.data.model.Team
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class FavouriteRepository(private val db: FirebaseFirestore) {
+@Singleton
+class FavouriteRepository @Inject constructor (private val db: FirebaseFirestore) {
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     fun searchTeamsStream(query: StateFlow<String>): Flow<List<Team>> = query
