@@ -25,6 +25,18 @@ import org.example.truescore.data.model.Country
 import org.example.truescore.ui.theme.Spacing
 import org.example.truescore.ui.theme.SpecificSpacing
 
+/**
+ * A horizontal row of selectable countries, each represented by a logo and a name.
+ *
+ * Displays a [LazyRow] of country logos and names. The currently selected country
+ * is visually highlighted. Clicking on a country triggers the [onCountrySelected] callback.
+ *
+ * @param countries The list of [Country] objects to display.
+ * @param selectedCountryId The ID of the currently selected country, used for visual highlighting.
+ * @param onCountrySelected Callback invoked when a country is selected.
+ * @param modifier Optional [Modifier] for styling or layout adjustments.
+ */
+
 @Composable
 fun CountrySelectorRow(
     countries: List<Country>,

@@ -28,6 +28,21 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 
+/**
+ * Unit tests for [PredictionViewModel].
+ *
+ * Verifies the behavior of loading grouped match predictions and how
+ * the ViewModel handles success and error scenarios.
+ *
+ * Tests included:
+ * - `loadGroupedPredictions should handle errors and update state accordingly`:
+ *   Ensures that when the repository throws an exception, the ViewModel updates
+ *   its state to [MatchUiState.Error] with the correct message.
+ *
+ * - `loadGroupedPredictions should update state with grouped predictions`:
+ *   Checks that the ViewModel correctly groups predictions by league and updates
+ *   its state to [MatchUiState.Success] containing the grouped data.
+ */
 @ExperimentalCoroutinesApi
 class PredictionViewModelTest {
 

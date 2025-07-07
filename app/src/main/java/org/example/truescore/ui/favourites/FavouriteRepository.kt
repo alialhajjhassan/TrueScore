@@ -19,6 +19,17 @@ import javax.inject.Singleton
 @Singleton
 class FavouriteRepository @Inject constructor (private val db: FirebaseFirestore) {
 
+
+    /**
+     * Ritorna uno stream reattivo dei team filtrati in base alla query dell'utente.
+     *
+     * Applica debounce, filtro per stringhe non vuote e evita duplicati consecutivi.
+     * Esegue la ricerca su Firestore usando `startAt` e `endAt` per ottenere i team
+     * con nomi che iniziano con il testo della query.
+     *
+     * @param query Lo StateFlow contenente la stringa digitata dall’utente.
+     * @return Un Flow che emette una lista di team filtrati.
+     */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     fun searchTeamsStream(query: StateFlow<String>): Flow<List<Team>> = query
         .debounce(300)
@@ -38,6 +49,15 @@ class FavouriteRepository @Inject constructor (private val db: FirebaseFirestore
             }
         }
 
+    /**
+     * Recupera in modo reattivo la lista dei team preferiti dell’utente da Firestore.
+     *
+     * Legge il documento dei preferiti dell'utente e usa gli ID dei team per
+     * effettuare una query nella collezione `teams`.
+     *
+     * @param userEmail Email dell’utente, usata come chiave del documento.
+     * @return Un Flow che emette la lista aggiornata dei team preferiti.
+     */
     fun getFavouriteTeamsFlow(userEmail: String): Flow<List<Team>> = flow {
         try {
             // Step 1: Fetch user's favourites document
@@ -69,6 +89,15 @@ class FavouriteRepository @Inject constructor (private val db: FirebaseFirestore
     }
 
 
+    /**
+     * Aggiunge o rimuove un team dalla lista dei preferiti dell’utente.
+     *
+     * Se il team è già presente, viene rimosso. Se non è presente, viene aggiunto.
+     * I dati vengono salvati nel documento `favourites/{userEmail}`.
+     *
+     * @param userEmail L’indirizzo email dell’utente.
+     * @param teamId L’ID del team da aggiungere o rimuovere dai preferiti.
+     */
     suspend fun toggleFavourite(userEmail: String, teamId: String) {
         val docRef = db.collection("favourites").document(userEmail)
         val snapshot = docRef.get().await()

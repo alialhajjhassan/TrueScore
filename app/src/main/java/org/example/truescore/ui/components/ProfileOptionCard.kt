@@ -24,6 +24,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.example.truescore.R
 
+/**
+ * A reusable card component representing an option in a user profile or settings screen.
+ *
+ * It displays an optional leading icon, a title, and an optional trailing arrow icon.
+ * The whole card is clickable, triggering the provided [onClick] callback.
+ *
+ * @param icon Optional leading [ImageVector] icon displayed on the left side of the card.
+ * @param title The main text label shown in the card.
+ * @param onClick Callback invoked when the card is clicked.
+ * @param textColor The color of the title text. Defaults to the theme's onSurface color.
+ * @param arrowIcon Optional trailing arrow [ImageVector] icon, defaulting to a right-pointing arrow.
+ *                  Pass null to hide the arrow icon.
+ * @param iconColor The tint color for the arrow icon. Defaults to the theme's onSurfaceVariant color.
+ */
+
 @Composable
 fun ProfileOptionCard(
     icon: ImageVector? = null,

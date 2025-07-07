@@ -12,6 +12,26 @@ import org.example.truescore.ui.profile.repository.ProfileRepository
 import org.junit.Before
 import org.junit.Test
 
+
+/**
+ * Unit tests for [ProfileRepository].
+ *
+ * Tests interactions between local and cloud profile repositories,
+ * ensuring correct data retrieval and updates across both sources.
+ *
+ * Test cases:
+ * - `loadUsername should return cloud username when available`:
+ *   Verifies that when the cloud repository provides a username, it is returned,
+ *   and the local repository is updated accordingly.
+ *
+ * - `loadUsername should return local username when cloud fails`:
+ *   Ensures that if fetching username from cloud fails, the local repository
+ *   username is returned instead.
+ *
+ * - `updateUsername should update both repositories`:
+ *   Confirms that updating the username triggers updates in both
+ *   local and cloud repositories.
+ */
 class ProfileRepositoryTest {
 
     private lateinit var repository: ProfileRepository

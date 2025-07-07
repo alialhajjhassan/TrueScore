@@ -9,6 +9,16 @@ import org.example.truescore.ui.streak.gauge_chart.ChartScreen
 import org.example.truescore.ui.streak.gauge_chart.GaugeChart
 import org.example.truescore.ui.theme.SpecificSpacing
 
+
+/**
+ * Screen composable that displays a gauge chart with a given title and percentage value.
+ *
+ * This screen uses [ChartScreen] to provide a consistent layout with a toolbar and spacing,
+ * then renders the [GaugeChart] showing the provided percentage value.
+ *
+ * @param percent The percentage value to display on the gauge (0 to 100).
+ * @param title The title to display in the toolbar above the chart.
+ */
 @Composable
 internal fun GaugeChartScreen(percent: Int,title: String) {
 val gaugePercent = percent

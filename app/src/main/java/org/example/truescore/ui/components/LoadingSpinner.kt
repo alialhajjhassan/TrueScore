@@ -9,6 +9,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/**
+ * A simple full-screen loading spinner centered within a [Box].
+ *
+ * Typically used to indicate background loading states across the UI.
+ *
+ * This composable fills the maximum available size and centers a
+ * [CircularProgressIndicator] with some padding.
+ */
 @Composable
 fun LoadingSpinner() {
 

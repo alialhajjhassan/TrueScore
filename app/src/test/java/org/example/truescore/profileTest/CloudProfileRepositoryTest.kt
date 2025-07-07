@@ -32,6 +32,28 @@ import org.example.truescore.ui.profile.repository.CloudProfileRepository
 import org.junit.Before
 import org.junit.Test
 
+
+/**
+ * Unit tests for [CloudProfileRepository].
+ *
+ * This test suite verifies the correct behavior of Firestore-related operations
+ * such as fetching user data, updating usernames, retrieving match predictions,
+ * and querying teams by abbreviation.
+ *
+ * Mocks Firestore components (collections, documents, queries) using MockK,
+ * and uses coroutine test utilities to run asynchronous Firestore calls synchronously.
+ *
+ * Tests include:
+ * - Updating the username in Firestore.
+ * - Retrieving user data successfully, returning null when user does not exist,
+ *   and handling Firestore exceptions gracefully.
+ * - Fetching match predictions by date and match ID, including error cases and
+ *   handling missing data.
+ * - Listening for matches on a given date and returning either empty or populated lists.
+ * - Looking up teams by abbreviation, including cases where teams exist or not.
+ *
+ * Uses Firestore's Tasks API with Kotlin coroutines for async operations.
+ */
 @ExperimentalCoroutinesApi
 class CloudProfileRepositoryTest {
 

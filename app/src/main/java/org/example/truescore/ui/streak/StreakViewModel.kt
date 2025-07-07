@@ -12,6 +12,12 @@ import org.example.truescore.ui.appmodule.USER_EMAIL
 import javax.inject.Inject
 import javax.inject.Named
 
+/**
+ * ViewModel responsible for managing and exposing streak data UI state.
+ *
+ * @property repository The repository used to fetch streak data from Firestore.
+ * @property userEmail The email of the currently logged-in user, injected via Hilt.
+ */
 @HiltViewModel
 class StreakViewModel @Inject constructor(
     private val repository: StreakRepository, @Named(USER_EMAIL) private val userEmail: String
@@ -26,6 +32,13 @@ class StreakViewModel @Inject constructor(
             _uiState.value = MatchUiState.Error("Utente non loggato.")
         }
     }
+
+    /**
+     * Starts collecting streak data from the repository and updates the UI state accordingly.
+     *
+     * Launches a coroutine in the ViewModel scope to collect the [StreakData] flow,
+     * handling errors and updating [_uiState] with loading, success, or error states.
+     */
     fun startListeningToStreak() {
         viewModelScope.launch {
             repository.getStreaksFlow(userEmail)

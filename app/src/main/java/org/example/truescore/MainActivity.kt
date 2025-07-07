@@ -14,7 +14,12 @@ import org.example.truescore.ui.navigation.AppNavigation
 import org.example.truescore.ui.theme.TrueScoreTheme
 import org.example.truescore.utils.getGoogleSignInClient
 
-
+/**
+ * Main entry point of the application.
+ *
+ * Initializes Firebase, sets up the Compose content, and manages theme and authentication state.
+ * Controls the app's navigation based on the user's login status and theme preference.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

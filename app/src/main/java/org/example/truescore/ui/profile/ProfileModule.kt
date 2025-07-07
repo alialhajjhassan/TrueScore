@@ -14,9 +14,19 @@ import org.example.truescore.ui.profile.repository.LocalProfileRepository
 import org.example.truescore.ui.profile.repository.ProfileRepository
 import javax.inject.Singleton
 
+/**
+ * Dagger Hilt module that provides dependencies related to user profiles.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object ProfileModule {
+
+    /**
+     * Provides a singleton instance of [ProfileImageDao] from the app database.
+     *
+     * @param application The application context used to get the database instance.
+     * @return The DAO responsible for profile image database operations.
+     */
 
     @Provides
     @Singleton

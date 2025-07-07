@@ -23,6 +23,21 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 
+/**
+ * Unit tests for [ProfileViewModel].
+ *
+ * These tests verify that the ViewModel correctly interacts with the
+ * [ProfileRepository] and updates the UI state accordingly.
+ *
+ * Test scenarios include:
+ * - Initialization loads username from the repository and formats greeting.
+ * - Updating username calls repository and updates greeting state.
+ * - Loading username refreshes the state with a greeting message.
+ * - Falling back to user display name when repository returns null username.
+ *
+ * Uses [InstantTaskExecutorRule] to execute LiveData synchronously
+ * and [UnconfinedTestDispatcher] for coroutine context.
+ */
 @ExperimentalCoroutinesApi
 class ProfileViewModelTest {
 

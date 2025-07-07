@@ -20,6 +20,19 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Named
 
+/**
+ * ViewModel per la schermata dei team preferiti.
+ *
+ * Responsabile della gestione dello stato di:
+ * - Ricerca team
+ * - Aggiunta/rimozione dei preferiti
+ * - Recupero delle partite complete di un team
+ * - Recupero delle scommesse già effettuate
+ *
+ * @param repo Repository per operazioni legate ai preferiti
+ * @param matchRepository Repository per operazioni legate alle partite e scommesse
+ * @param userEmail Email dell'utente corrente, iniettata tramite Hilt
+ */
 @HiltViewModel
 class FavouriteViewModel @Inject constructor (private val repo: FavouriteRepository,
                                               private val matchRepository: MatchRepository,

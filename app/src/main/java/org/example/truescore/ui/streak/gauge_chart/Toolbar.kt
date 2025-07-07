@@ -11,6 +11,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import org.example.truescore.ui.theme.SpecificSpacing
 
+/**
+ * Displays a centered toolbar with a title and vertical spacing above.
+ *
+ * @param title The text to display as the toolbar title.
+ */
 @Composable
 internal fun Toolbar(title: String) {
 

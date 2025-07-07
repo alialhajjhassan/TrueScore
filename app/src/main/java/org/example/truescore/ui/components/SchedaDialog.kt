@@ -30,6 +30,17 @@ import org.example.truescore.R
 import org.example.truescore.data.model.BetOption
 import org.example.truescore.data.model.BetSelection
 
+/**
+ * Dialog that displays the user's current bet selections grouped by league.
+ *
+ * Shows a scrollable list of leagues, each containing their respective bets.
+ * Each bet shows match details and the selected bet option.
+ * Provides buttons to confirm or dismiss the dialog.
+ *
+ * @param selections List of [BetSelection] to display.
+ * @param onDismiss Callback triggered when the dialog is dismissed.
+ * @param onConfirm Callback triggered when the user confirms their selections.
+ */
 @Composable
 fun SchedaDialog(
     selections: List<BetSelection>,
@@ -38,61 +49,6 @@ fun SchedaDialog(
 ) {
     val groupedByLeague = selections.groupBy { it.league }
     val context = LocalContext.current
-
-    /*AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Button(onClick = onConfirm, enabled = selections.isNotEmpty()) {
-                Text("Confirm")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        },
-        title = { Text("Your Bets") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                groupedByLeague.forEach { (league, bets) ->
-                    Card(
-                        shape = RoundedCornerShape(12.dp),
-                        elevation = CardDefaults.cardElevation(4.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = league.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
-                            bets.forEach { bet ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        "${bet.homeTeam} vs ${bet.awayTeam}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        bet.time,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    BetChip(bet.selected)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    )*/
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -178,6 +134,16 @@ fun SchedaDialog(
 
 }
 
+/**
+ * A composable representing a colored chip for a [BetOption].
+ *
+ * The chip's background and text color correspond to the bet option:
+ * - ONE: primaryContainer / primary
+ * - X: tertiaryContainer / tertiary
+ * - TWO: errorContainer / error
+ *
+ * @param option The [BetOption] to display.
+ */
 @Composable
 fun BetChip(option: BetOption) {
     val backgroundColor = when (option) {

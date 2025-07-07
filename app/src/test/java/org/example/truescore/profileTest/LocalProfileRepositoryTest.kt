@@ -8,6 +8,20 @@ import org.example.truescore.ui.profile.repository.LocalProfileRepository
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * Unit tests for [LocalProfileRepository].
+ *
+ * This test class verifies the interactions between [LocalProfileRepository] and
+ * the underlying [ProfileImageDao], ensuring that user data updates and queries
+ * work correctly with the local database layer.
+ *
+ * Tests included:
+ * - `updateUsername should update username in DAO`: verifies that updating the username
+ *   calls the DAO's update function with correct parameters.
+ * - `getUserFromRoom should return user from DAO`: verifies that querying a user by email
+ *   returns the expected [UserEntity] from the DAO.
+ */
+
 class LocalProfileRepositoryTest {
 
     private lateinit var repository: LocalProfileRepository

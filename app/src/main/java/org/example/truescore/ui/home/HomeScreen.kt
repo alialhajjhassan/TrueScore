@@ -29,11 +29,23 @@ import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.Spacing
 import java.time.LocalDate
 
-
+/**
+ * Composable function representing the main Home Screen.
+ *
+ * It displays:
+ * - A country selector to filter leagues
+ * - A list of leagues with their matches
+ * - A floating action button to confirm selected bets
+ *
+ * @param selectedDate The date for which matches and bets should be shown
+ * @param viewModel The HomeViewModel providing UI state and business logic (injected by Hilt by default)
+ */
 @Composable
 fun HomeScreen(selectedDate: LocalDate,
                viewModel: HomeViewModel = hiltViewModel()) {
 
+
+    // Collect UI states from ViewModel
     val countryState by viewModel.countryState.collectAsState()
     val leagueState by viewModel.leagueState.collectAsState()
     val matchUiStates by viewModel.matchStateMap.collectAsState()
@@ -42,18 +54,22 @@ fun HomeScreen(selectedDate: LocalDate,
     val alreadyPlacedBets by viewModel.alreadyPlacedBets.collectAsState()
 
 
-
+    // Keeps track of which leagues are expanded
     var expandedLeagues by rememberSaveable  { mutableStateOf(setOf<String>()) }
 
+
+    // Load countries only once when screen appears
     LaunchedEffect(Unit) {
         viewModel.loadCountries()
     }
 
+    // Reload leagues when a country is selected
     LaunchedEffect(selectedCountryId) {
         expandedLeagues = emptySet()
         selectedCountryId?.let { viewModel.loadLeaguesForCountry(it) }
     }
 
+    // Load user's bets when date changes
     LaunchedEffect(selectedDate) {
             viewModel.loadUserBets(selectedDate)
     }
@@ -80,7 +96,7 @@ fun HomeScreen(selectedDate: LocalDate,
 
         Spacer(Modifier.height(Spacing.medium))
 
-        // League and Matches using the new component
+        // League and Match List Section
         when (leagueState) {
             is MatchUiState.Loading -> LoadingSpinner()
             is MatchUiState.Error -> Text( text = stringResource(id = R.string.error_with_message, (leagueState as MatchUiState.Error).message))
@@ -119,7 +135,7 @@ fun HomeScreen(selectedDate: LocalDate,
         }
     }
 
-    // Scheda dialog cart
+    // Floating action button for confirming bets
     SchedaCartFab(
         selections = betSelections,
         onConfirm = {

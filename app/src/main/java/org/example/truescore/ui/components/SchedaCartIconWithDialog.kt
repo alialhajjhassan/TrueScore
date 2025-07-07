@@ -34,85 +34,17 @@ import org.example.truescore.R
 import org.example.truescore.data.model.BetSelection
 import org.example.truescore.ui.theme.Spacing
 
-
-@Composable
-fun SchedaCartIconWithDialog(
-    selections: List<BetSelection>,
-    onConfirm: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var showDialog by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End
-    ) {
-        IconButton(onClick = { showDialog = true }) {
-            BadgedBox(badge = {
-                if (selections.isNotEmpty()) {
-                    Badge { Text("${selections.size}") }
-                }
-            }) {
-                Icon(Icons.Outlined.ShoppingCart, contentDescription = "Scheda")
-            }
-        }
-    }
-
-    if (showDialog) {
-        SchedaDialog(
-            selections = selections,
-            onDismiss = { showDialog = false },
-            onConfirm = {
-                onConfirm()
-                showDialog = false
-            }
-        )
-    }
-}
-
-//@Composable
-//fun SchedaCartFab(
-//    selections: List<BetSelection>,
-//    onConfirm: () -> Unit,
-//    modifier: Modifier = Modifier
-//) {
-//    var showDialog by remember { mutableStateOf(false) }
-//
-//    Box(
-//        modifier = modifier
-//            .fillMaxSize()
-//            .padding(16.dp),
-//        contentAlignment = Alignment.BottomEnd
-//    ) {
-//        FloatingActionButton(
-//            onClick = { showDialog = true },
-//            containerColor = MaterialTheme.colorScheme.primary,
-//            contentColor = MaterialTheme.colorScheme.onPrimary
-//        ) {
-//            BadgedBox(badge = {
-//                if (selections.isNotEmpty()) {
-//                    Badge {
-//                        Text(selections.size.toString())
-//                    }
-//                }
-//            }) {
-//                Icon(Icons.Outlined.ShoppingCart, contentDescription = "Scheda")
-//            }
-//        }
-//    }
-//
-//    if (showDialog) {
-//        SchedaDialog(
-//            selections = selections,
-//            onDismiss = { showDialog = false },
-//            onConfirm = {
-//                onConfirm()
-//                showDialog = false
-//            }
-//        )
-//    }
-//}
-
+/**
+ * A floating action button (FAB) representing a "cart" for bet selections.
+ *
+ * Displays a shopping cart icon with a badge showing the number of current selections.
+ * When the number of selections increases, the FAB animates with a bounce effect.
+ * Clicking the FAB opens a dialog (`SchedaDialog`) to review and confirm the selections.
+ *
+ * @param selections The current list of bet selections to be displayed and managed.
+ * @param onConfirm Callback triggered when the user confirms the selections in the dialog.
+ * @param modifier Optional [Modifier] for styling and layout customization.
+ */
 @Composable
 fun SchedaCartFab(
     selections: List<BetSelection>,

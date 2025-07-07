@@ -32,6 +32,17 @@ import kotlin.math.min
 
 private const val animationDuration = 800
 
+/**
+ * A semicircular gauge chart that visually represents a percentage value with a needle and gradient arc.
+ *
+ * The gauge animates the needle from 0 to the given percentage value if [animated] is true.
+ * The chart displays a gradient arc and a needle pointing to the current value, along with the percentage text below.
+ *
+ * @param modifier Modifier to be applied to the GaugeChart layout.
+ * @param percentValue The percentage value to display on the gauge (must be between 0 and 100).
+ * @param primaryColor The primary color used for the needle and text.
+ * @param animated Whether to animate the needle movement from 0 to the target value. Default is true.
+ */
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 internal fun GaugeChart(
@@ -142,6 +153,12 @@ internal fun GaugeChart(
 
 }
 
+/**
+ * Converts a percentage [Float] value (0-100) into an angle value relative to the maximum gauge sweep.
+ *
+ * @param max The maximum angle in degrees for the gauge sweep.
+ * @return The corresponding angle in degrees for the percentage.
+ */
 private fun Float.percentToAngle(max: Int): Float {
     return (this * max / 100)
 }

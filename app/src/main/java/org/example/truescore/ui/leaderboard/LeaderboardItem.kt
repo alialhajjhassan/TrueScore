@@ -17,6 +17,16 @@ import org.example.truescore.data.model.UserStats
 import org.example.truescore.ui.theme.Spacing
 import org.example.truescore.ui.theme.SpecificSpacing
 
+/**
+ * Displays a single item in the leaderboard list, representing a user's rank and performance.
+ *
+ * This Composable shows the user's email (trimmed before the '@'), their current rank
+ * (using medals for top 3), and a summary of winning bets over total matches.
+ *
+ * @param user The [UserStats] object containing user ranking data.
+ * @param rank The ranking position of the user in the leaderboard (1-based index).
+ */
+
 @Composable
 fun LeaderboardItem(user: UserStats, rank: Int) {
     val medal = when (rank) {

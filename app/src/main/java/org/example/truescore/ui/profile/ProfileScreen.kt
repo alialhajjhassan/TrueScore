@@ -1,7 +1,6 @@
 package org.example.truescore.ui.profile
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,23 +35,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.R
 import org.example.truescore.ui.components.ProfileOptionCard
-import org.example.truescore.ui.components.Switch
+import org.example.truescore.ui.components.ThemeSwitch
 import org.example.truescore.ui.navigation.Routes
 import org.example.truescore.ui.profile.viewModel.ProfileViewModel
 import org.example.truescore.ui.theme.LocalExtendedColors
@@ -62,7 +56,19 @@ import org.example.truescore.ui.theme.SpecificSpacing
 import org.example.truescore.ui.theme.Weight
 import org.example.truescore.utils.getGoogleSignInClient
 
-
+/**
+ * Composable that displays the user's profile screen with options to view and update
+ * username, toggle theme, navigate to predictions, and logout.
+ *
+ * It shows the current username, profile photo (or a default icon), and buttons for
+ * changing username, theme switching, viewing predictions, and logging out.
+ *
+ * @param isDarkTheme Boolean indicating whether the dark theme is active.
+ * @param onToggleTheme Callback invoked when the theme toggle switch is clicked.
+ * @param navBottom Navigation controller for bottom navigation (not used directly here).
+ * @param navController Navigation controller to handle navigation actions.
+ * @param viewModel [ProfileViewModel] instance to manage profile data and actions.
+ */
 @Composable
 fun ProfileScreen(
     isDarkTheme: Boolean = false,
@@ -181,7 +187,7 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Switch(isDarkTheme, onToggleTheme)
+            ThemeSwitch(isDarkTheme, onToggleTheme)
         }
 
         Spacer(modifier = Modifier.weight(Weight.quarter))
@@ -200,15 +206,6 @@ fun ProfileScreen(
 
         )
 
-
-        ProfileOptionCard(
-            title = context.getString(R.string.delete_account),
-            onClick = {},
-            textColor = extendedColors.warning,
-            arrowIcon = Icons.Default.Delete,
-            iconColor = extendedColors.warning
-
-        )
         Spacer(modifier = Modifier.height(SpecificSpacing.extraExtraSmall))
 
     }
@@ -242,63 +239,6 @@ fun ProfileScreen(
     }
 
 
-}
-
-
-@Composable
-fun UsageRings(
-    gbUsed: Float,
-    gbTotal: Float
-) {
-    val sweepAngleGB = (gbUsed / gbTotal) * 360f
-
-    Box(
-        modifier = Modifier
-            .size(220.dp)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val width = size.width
-            val height = size.height
-            val center = Offset(x = width / 2f, y = height / 2f)
-
-            // Outer ring (GB usage)
-            drawArc(
-                color = Color(0xFF0D47A1),
-                startAngle = -90f,
-                sweepAngle = sweepAngleGB,
-                useCenter = false,
-                style = Stroke(width = 32f, cap = StrokeCap.Round),
-                size = size,
-                topLeft = Offset.Zero
-            )
-
-            // Middle ring (MINUTI ILLIMITATI)
-            drawCircle(
-                color = Color(0xFF8E24AA),
-                radius = width / 2.5f,
-                style = Stroke(width = 32f)
-            )
-
-            // Inner ring (SMS ILLIMITATI)
-            drawCircle(
-                color = Color(0xFFCE93D8),
-                radius = width / 3.5f,
-                style = Stroke(width = 32f)
-            )
-        }
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "${String.format("%.2f", gbUsed)} / ${gbTotal.toInt()} GB",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text("MINUTI ILLIMITATI", style = MaterialTheme.typography.labelSmall)
-            Text("SMS ILLIMITATI", style = MaterialTheme.typography.labelSmall)
-        }
-    }
 }
 
 

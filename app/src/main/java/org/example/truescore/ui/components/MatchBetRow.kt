@@ -17,6 +17,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.example.truescore.data.model.BetOption
 
+/**
+ * Composable that displays a horizontal row of bet options (ONE, X, TWO) for a match.
+ *
+ * Each bet option is rendered as a clickable surface, highlighting the selected option.
+ * When [showResult] is true, it highlights the correct bet option differently.
+ *
+ * @param matchId The identifier of the match for which bets are being selected.
+ * @param selectedBet The currently selected [BetOption], or null if none is selected.
+ * @param onBetSelected Callback invoked when a bet option is selected by the user.
+ * @param showResult If true, the UI highlights the correct bet option based on [result] and disables selection.
+ * @param result The actual result of the match, used to highlight the correct bet when [showResult] is true.
+ * @param enableBetButton If false, disables user interaction with the bet options.
+ */
 @Composable
 fun MatchBetRow(
     matchId: String,

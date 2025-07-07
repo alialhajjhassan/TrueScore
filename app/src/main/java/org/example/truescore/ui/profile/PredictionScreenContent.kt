@@ -34,6 +34,16 @@ import org.example.truescore.ui.theme.SpecificSpacing
 import java.time.LocalDate
 
 
+/**
+ * Composable that displays the predictions screen content.
+ *
+ * Shows an expandable card list of grouped match predictions by league for a selected date.
+ * Provides a top bar with date selection, back navigation, and leaderboard access.
+ * Handles loading, error, empty, and success states for match predictions.
+ *
+ * @param navController Navigation controller to handle navigation actions.
+ * @param viewModel ViewModel providing grouped predictions and loading logic.
+ */
 @Composable
 fun PredictionScreenContent(
     navController: NavController,
@@ -47,7 +57,7 @@ fun PredictionScreenContent(
     val displayName = account.displayName ?: return
     val context = LocalContext.current
 
-
+    // Reload predictions when selected date changes
     LaunchedEffect(selectedDate) {
         viewModel.loadGroupedPredictions(selectedDate.toString())
     }

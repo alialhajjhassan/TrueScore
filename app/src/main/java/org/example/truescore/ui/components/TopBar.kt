@@ -6,7 +6,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Leaderboard
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,8 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,6 +26,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+/**
+ * Barra superiore principale dell'app con titolo, icone azioni e opzione calendario.
+ *
+ * @param onDateSelected Callback chiamata alla selezione di una data dal calendario.
+ * @param onLeaderboardClick Callback chiamata al click sull'icona leaderboard.
+ * @param showCalendarIcon Indica se mostrare o meno l'icona del calendario.
+ * @param onLogoutClick Callback chiamata al click sull'icona di logout (default vuoto).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBar(
@@ -54,7 +59,7 @@ fun TopBar(
             containerColor = MaterialTheme.colorScheme.primary
         ),
         actions = {
-            TopBarIcon(Icons.Default.Leaderboard, stringResource(R.string.leaderboard), onLeaderboardClick)
+            TopBarIcon(Icons.Default.Leaderboard, stringResource(R.string.classified), onLeaderboardClick)
 
             if (showCalendarIcon) {
                 TopBarIcon(Icons.Default.DateRange, stringResource(R.string.calendar)) {
@@ -83,6 +88,13 @@ fun TopBar(
     }
 }
 
+/**
+ * Icona singola da utilizzare nella TopBar.
+ *
+ * @param icon Icona da mostrare.
+ * @param contentDesc Descrizione per accessibilità.
+ * @param onClick Callback chiamata al click sull'icona.
+ */
 @Composable
 fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
@@ -94,7 +106,14 @@ fun TopBarIcon(icon: ImageVector, contentDesc: String, onClick: () -> Unit) {
     }
 }
 
-
+/**
+ * Barra superiore alternativa con titolo personalizzato, icona di navigazione e azioni.
+ *
+ * @param onDateSelected Callback chiamata alla selezione di una data dal calendario.
+ * @param onLeaderboardClick Callback chiamata al click sull'icona leaderboard.
+ * @param title Titolo da mostrare nella barra.
+ * @param onBackClick Callback chiamata al click sull'icona di navigazione indietro.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBarPrediction(
@@ -126,7 +145,7 @@ fun TopBarPrediction(
         actions = {
             TopBarIcon(
                 icon = Icons.Default.Leaderboard,
-                contentDesc = LocalContext.current.getString(R.string.leaderboard),
+                contentDesc = LocalContext.current.getString(R.string.classified),
                 onLeaderboardClick
             )
             TopBarIcon(

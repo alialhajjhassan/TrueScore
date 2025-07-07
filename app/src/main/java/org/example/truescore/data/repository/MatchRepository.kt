@@ -18,9 +18,22 @@ import org.example.truescore.data.model.Team
 import javax.inject.Inject
 import javax.inject.Singleton
 
+
+/**
+ * Repository for accessing and managing football match-related data from Firestore.
+ *
+ * Provides functionality to fetch countries, leagues, matches, and user bets,
+ * and to persist bet selections. Uses Kotlin Coroutines and Flow for reactive updates.
+ */
 @Singleton
 class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
 
+
+    /**
+     * Observes the list of countries from Firestore in real-time.
+     *
+     * @return A [Flow] emitting the updated list of [Country] objects.
+     */
     fun getCountries(): Flow<List<Country>> = callbackFlow {
         val listener = db.collection("countries").addSnapshotListener { snapshot, error ->
             if (error != null) {
@@ -34,6 +47,12 @@ class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
         awaitClose { listener.remove() }
     }
 
+    /**
+     * Observes the list of leagues for a given country from Firestore in real-time.
+     *
+     * @param countryId ID of the country to filter leagues.
+     * @return A [Flow] emitting the updated list of [League] objects.
+     */
     fun getLeaguesByCountry(countryId: String): Flow<List<League>> = callbackFlow {
         val query = db.collection("leagues").whereEqualTo("countryId", countryId)
         val listener = query.addSnapshotListener { snapshot, error ->
@@ -47,6 +66,14 @@ class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
         awaitClose { listener.remove() }
     }
 
+    /**
+     * Observes all matches for a given league and date with enriched full match data.
+     *
+     * @param countryId ID of the country.
+     * @param leagueId ID of the league.
+     * @param date The match day in "yyyy-MM-dd" format.
+     * @return A [Flow] emitting a list of [FullMatch] objects.
+     */
     fun getMatchesByLeagueAndDate(countryId: String, leagueId: String, date: String): Flow<List<FullMatch>> = callbackFlow {
         val matchRef = db.collection("matchDays")
             .document(date)
@@ -79,6 +106,13 @@ class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
         awaitClose { listener.remove() }
     }
 
+    /**
+     * Retrieves all matches played by a specific team on a given date, enriched with full data.
+     *
+     * @param teamId The ID of the team.
+     * @param date The match day in "yyyy-MM-dd" format.
+     * @return A list of [FullMatch] involving the team.
+     */
     suspend fun getFullMatchesByTeamAndDate(teamId: String, date: String): List<FullMatch> {
         val matchRef = db.collection("matchDays")
             .document(date)
@@ -136,7 +170,15 @@ class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
     }
 
 
-
+    /**
+     * Saves a list of user bet selections to Firestore under the user's document and date.
+     *
+     * @param userEmail User's email to identify the user document.
+     * @param date Date of the bets (yyyy-MM-dd).
+     * @param bets List of [BetSelection]s to save.
+     * @param onComplete Callback triggered when saving is successful.
+     * @param onError Callback triggered if saving fails.
+     */
     fun saveUserBets(
         userEmail: String,
         date: String,
@@ -172,6 +214,13 @@ class MatchRepository @Inject constructor (private val db: FirebaseFirestore) {
             .addOnFailureListener { e -> onError(e) }
     }
 
+    /**
+     * Retrieves all bet selections for a user on a specific date.
+     *
+     * @param userEmail Email of the user.
+     * @param date Date of the match day (yyyy-MM-dd).
+     * @return A list of [BetSelection]s for the given date.
+     */
     suspend fun getUserBetsForDate(userEmail: String, date: String): List<BetSelection> {
         val snapshot = db.collection("bets")
             .document(userEmail)

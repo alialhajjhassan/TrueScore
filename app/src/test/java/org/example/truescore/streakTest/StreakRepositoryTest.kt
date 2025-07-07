@@ -15,6 +15,19 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+
+/**
+ * Unit tests for [StreakRepository], verifying its behavior when interacting with Firebase Firestore.
+ *
+ * Uses MockK to mock Firestore dependencies and simulate snapshot listeners.
+ *
+ * Tests cover:
+ * - Emission of [StreakData] on Firestore document snapshot updates.
+ * - Emission of default [StreakData] when the snapshot is null or missing expected fields.
+ * - Proper flow closure and error propagation on Firestore errors.
+ *
+ * Uses [RobolectricTestRunner] and experimental coroutines test APIs.
+ */
 @RunWith(RobolectricTestRunner::class)
 @ExperimentalCoroutinesApi
 class StreakRepositoryTest {

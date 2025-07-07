@@ -22,35 +22,60 @@ import javax.inject.Inject
 import javax.inject.Named
 
 
+/**
+ * ViewModel for the Home screen.
+ *
+ * Manages state and business logic related to:
+ * - Loading countries, leagues, and matches
+ * - Handling user bet selections and submissions
+ * - Managing already placed bets
+ *
+ * Uses Hilt for dependency injection.
+ *
+ * @property repository The MatchRepository used to fetch data
+ * @property userEmail The email of the logged-in user, injected via @Named
+ */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: MatchRepository,
     @Named(USER_EMAIL) private val userEmail: String
 ) : ViewModel() {
 
+
+    //UI state for list of countries
     private val _countryState = MutableStateFlow<MatchUiState<List<Country>>>(MatchUiState.Loading)
     val countryState: StateFlow<MatchUiState<List<Country>>> = _countryState.asStateFlow()
 
+    //UI state for list of leagues in the selected country
     private val _leagueState = MutableStateFlow<MatchUiState<List<League>>>(MatchUiState.Loading)
     val leagueState: StateFlow<MatchUiState<List<League>>> = _leagueState.asStateFlow()
 
+    //Map of league IDs to their respective match list UI states
     private val _matchStateMap =
         MutableStateFlow<Map<String, MatchUiState<List<FullMatch>>>>(emptyMap())
     val matchStateMap: StateFlow<Map<String, MatchUiState<List<FullMatch>>>> =
         _matchStateMap.asStateFlow()
 
+    //The ID of the currently selected country
     private val _selectedCountryId = MutableStateFlow<String?>(null)
     val selectedCountryId: StateFlow<String?> = _selectedCountryId.asStateFlow()
 
+    //List of bets currently selected by the user
     private val _betSelections = MutableStateFlow<List<BetSelection>>(emptyList())
     val betSelections: StateFlow<List<BetSelection>> = _betSelections.asStateFlow()
 
+    //Set of match IDs for which the user has already placed bets
     private val _alreadyBetMatchIds = MutableStateFlow<Set<String>>(emptySet())
     val alreadyBetMatchIds: StateFlow<Set<String>> = _alreadyBetMatchIds
 
+    //List of bets already placed and stored for a specific day
     private val _alreadyPlacedBets = MutableStateFlow<List<BetSelection>>(emptyList())
     val alreadyPlacedBets: StateFlow<List<BetSelection>> = _alreadyPlacedBets
 
+    /**
+     * Loads the list of available countries.
+     * Automatically selects the first one if none is selected.
+     */
     fun loadCountries() {
         viewModelScope.launch {
             _countryState.value = MatchUiState.Loading
@@ -67,6 +92,11 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Updates the selected country and triggers league loading.
+    *
+    * @param id The ID of the selected country
+    */
+
     fun selectCountry(id: String) {
         if (_selectedCountryId.value != id) {
             _selectedCountryId.value = id
@@ -74,6 +104,12 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+
+    /**
+     * Loads the list of leagues for the given country.
+     *
+     * @param countryId The ID of the country
+     */
     fun loadLeaguesForCountry(countryId: String) {
         viewModelScope.launch {
             _leagueState.value = MatchUiState.Loading
@@ -87,6 +123,14 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+
+    /**
+     * Loads the matches for a given league and date.
+     *
+     * @param countryId The country ID
+     * @param leagueId The league ID
+     * @param date The date string (format: yyyy-MM-dd)
+     */
     fun loadMatchesForLeague(countryId: String, leagueId: String, date: String) {
         viewModelScope.launch {
             _matchStateMap.update { it + (leagueId to MatchUiState.Loading) }
@@ -107,12 +151,24 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Clears the UI state for a specific league's matches.
+     *
+     * @param leagueId The ID of the league to clear
+     */
     fun clearMatchState(leagueId: String) {
         _matchStateMap.update { it - leagueId }
     }
 
 
-    /** now carries its date so we never lose “which day” */
+    /**
+     * Toggles the selection of a bet for a given match and date.
+     * If the same option is selected again, it will be unselected.
+     *
+     * @param match The match the user is interacting with
+     * @param selected The selected betting option
+     * @param date The date associated with the match
+     */
     fun toggleBetSelection(match: FullMatch, selected: BetOption, date: String) {
         _betSelections.update { current ->
             // look only at this match+date
@@ -122,6 +178,7 @@ class HomeViewModel @Inject constructor(
                 // un-select
                 withoutThis
             } else {
+                // Add new selection
                 withoutThis + BetSelection(
                     matchId = match.match.id,
                     homeTeam = match.homeTeam.abbreviatedName,
@@ -135,7 +192,10 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-
+    /**
+     * Confirms and submits all user-selected bets.
+     * Saves them grouped by date and clears the current selections.
+     */
     fun confirmBets() {
         // nothing to do if no bets at all
         val all = betSelections.value
@@ -164,6 +224,11 @@ class HomeViewModel @Inject constructor(
         _betSelections.value = emptyList()
     }
 
+    /**
+     * Loads already placed bets by the user for a specific date.
+     *
+     * @param selectedDate The date to retrieve placed bets for
+     */
     fun loadUserBets(selectedDate: LocalDate) {
 
         viewModelScope.launch {
@@ -172,7 +237,6 @@ class HomeViewModel @Inject constructor(
                 _alreadyPlacedBets.value = bets
 
             } catch (e: Exception) {
-                // Log, fallback, oppure ignora (a seconda del caso d’uso)
                 _alreadyPlacedBets.value = emptyList() // oppure lascia invariato
             }
         }

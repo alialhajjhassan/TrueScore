@@ -61,7 +61,20 @@ import kotlin.text.toIntOrNull
 import kotlin.to
 import java.util.Locale
 
-
+/**
+ * Composable that displays an expandable card containing information about a league and
+ * the list of scheduled matches ordered by time.
+ *
+ * The card shows the league name and, when expanded, the list of matches with:
+ * - match time and status,
+ * - name and logo of the teams (home and away),
+ * - final score if the match has ended ("FT"),
+ * - icon indicating whether the prediction is correct or incorrect,
+ * - label with the selected prediction (1, 2, or X).
+ *
+ * @param leagueName The name of the sports league.
+ * @param matches List of [MatchPrediction] containing match information and predictions.
+ */
 @Composable
 fun ExpandableMatchCard(
     leagueName: String,

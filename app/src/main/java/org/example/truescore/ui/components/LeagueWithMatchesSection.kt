@@ -37,6 +37,25 @@ import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.theme.Spacing
 import org.example.truescore.ui.theme.SpecificSpacing
 
+
+/**
+ * A composable section displaying a clickable [Card] with a league name that can be expanded
+ * to show its matches for a selected date.
+ *
+ * When expanded, it triggers match loading and shows a list of [MatchCard]s or relevant states
+ * like loading, error, or empty list.
+ *
+ * @param league The [League] whose matches are shown.
+ * @param matchState The UI state ([MatchUiState]) representing the loading/error/success state of the matches.
+ * @param selectedDate The date for which to fetch and display matches.
+ * @param expanded Whether the section is currently expanded or collapsed.
+ * @param onToggleExpand Callback when the card is clicked to expand or collapse the section.
+ * @param onLoadMatches Callback to load matches for the [league] and [selectedDate] when expanded.
+ * @param betSelections The list of currently selected [BetSelection]s by the user for the visible matches.
+ * @param onBetSelected Callback triggered when a user selects a [BetOption] for a match.
+ * @param onClearMatches Callback to clear match data for a specific league when collapsed.
+ * @param alreadyPlacedBets List of [BetSelection]s already submitted by the user to disable edits.
+ */
 @Composable
 fun LeagueWithMatchesSection(
     league: League,

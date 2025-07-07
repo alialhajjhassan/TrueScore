@@ -19,7 +19,14 @@ import javax.inject.Singleton
 @Singleton
 class CloudProfileRepository @Inject constructor(private val firestore: FirebaseFirestore) {
 
-
+    /**
+     * Returns a Flow that emits the list of match predictions for a specific date and user.
+     * Listens in real-time to Firestore changes in the bet selections collection.
+     *
+     * @param date The date for which to get predictions, as a string.
+     * @param userId Unique ID of the user.
+     * @return Flow emitting a list of [MatchPrediction].
+     */
     fun getMatchesForDate(date: String, userId: String): Flow<List<MatchPrediction>> = callbackFlow {
         val listenerRegistration: ListenerRegistration = firestore
             .collection("bets")
@@ -74,7 +81,14 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
     }
 
 
-
+    /**
+     * Retrieves detailed information for a specific match by date and match ID.
+     *
+     * @param date Date of the match.
+     * @param matchId Unique ID of the match.
+     * @return [MatchPredictionInfo] containing scores, status, and result.
+     * @throws NoSuchElementException if the match is not found.
+     */
     suspend fun getMatchByDateAndMatchId(date: String, matchId: String): MatchPredictionInfo {
         return try {
         val matchRef = firestore
@@ -99,6 +113,12 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
         }
     }
 
+    /**
+     * Updates the username associated with an email in the Firestore database.
+     *
+     * @param email User's email.
+     * @param username New username to save.
+     */
     suspend fun updateUsername(email: String, username: String) {
         val data = hashMapOf(
             "email" to email,
@@ -116,6 +136,12 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
         }
     }
 
+    /**
+     * Retrieves user data from Firestore using their email.
+     *
+     * @param email Email of the user to search for.
+     * @return [UserAuth] if found, otherwise null.
+     */
     suspend fun getUserFromFirebase(email: String): UserAuth? {
         return try {
             val snapshot = firestore.collection("usernames").document(email).get().await()
@@ -130,6 +156,13 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
             null
         }
     }
+
+    /**
+     * Retrieves a [Team] object based on its abbreviation.
+     *
+     * @param abbreviatedName Abbreviated name of the team.
+     * @return [Team] if found, otherwise null.
+     */
 
     internal  suspend fun getTeamByAbbreviation(abbreviatedName: String): Team? {
         return try {

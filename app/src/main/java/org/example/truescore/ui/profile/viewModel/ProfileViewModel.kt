@@ -17,6 +17,14 @@ import javax.inject.Inject
 import javax.inject.Named
 
 
+/**
+ * ViewModel responsible for managing user profile data such as username.
+ *
+ * @param application The application context.
+ * @param repository Repository to access profile data.
+ * @param userEmail The email of the current user.
+ * @param userDisplayName The display name of the current user.
+ */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     application: Application,
@@ -25,6 +33,9 @@ class ProfileViewModel @Inject constructor(
     @Named(USER_DISPLAY_NAME) private val userDisplayName: String
 ) : AndroidViewModel(application) {
 
+    /**
+     * StateFlow holding the current username greeting string.
+     */
     private val _currentUsername = MutableStateFlow("")
     val currentUsername: StateFlow<String> = _currentUsername
 
@@ -33,7 +44,11 @@ class ProfileViewModel @Inject constructor(
     }
 
 
-
+    /**
+     * Updates the username in the repository and updates the UI state with a greeting.
+     *
+     * @param username The new username to update.
+     */
     fun updateUsername(username: String) {
         viewModelScope.launch {
             repository.updateUsername(userEmail, username)
@@ -43,6 +58,11 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Loads the username from the repository.
+     * If no username is found, falls back to the provided user display name.
+     * Updates the UI state with a greeting string.
+     */
     fun loadUsername() {
         viewModelScope.launch {
             val username = repository.loadUsername(userEmail)

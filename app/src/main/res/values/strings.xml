@@ -3,7 +3,7 @@
     <string name="ok">OK</string>
     <string name="search">Search</string>
     <string name="calendar">Calendar</string>
-    <string name="leaderboard">Classified</string>
+    <string name="classified">Classified</string>
     <string name="date_of_birth">Date Of Birth</string>
     <string name="change_name">Change Your Name</string>
     <string name="my_predictions">My Predictions</string>
@@ -54,6 +54,8 @@
     <string name="games_won_percent">Games Won %</string>
     <string name="error_prefix">Error: %1$s</string>
     <string name="best_winning_streak_icon">Best Winning Streak</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="no_user_ranked_yet">No users ranked yet.</string>
 
 
 

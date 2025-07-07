@@ -22,6 +22,23 @@ import org.example.truescore.data.model.BetOption
 import org.example.truescore.data.model.BetSelection
 import org.example.truescore.data.model.FullMatch
 
+
+/**
+ * Composable that displays detailed information about a single match, including team names, scores,
+ * match time, status, and a row of betting options.
+ *
+ * - The team names are abbreviated if they exceed a certain length.
+ * - Shows scores for home and away teams.
+ * - Displays match time and status.
+ * - Shows betting options with current selection and disables betting if a bet was already placed or if
+ *   the match status is not open ("-").
+ *
+ * @param match The [FullMatch] object containing all data about the match.
+ * @param selectedBet The currently selected [BetOption], if any.
+ * @param onBetSelected Callback invoked when the user selects a bet option.
+ * @param alreadyPlacedBets A list of [BetSelection] representing bets already placed by the user.
+ * @param alwaysDisabled If true, disables betting options regardless of other conditions.
+ */
 @Composable
 fun MatchCard(
     match: FullMatch,

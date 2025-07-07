@@ -44,7 +44,16 @@ import org.example.truescore.ui.theme.FontSize
 import org.example.truescore.ui.theme.Spacing
 import org.example.truescore.ui.theme.SpecificSpacing
 
-
+/**
+ * Displays the streak UI screen showing the user's current streak data.
+ *
+ * Collects UI state from the [StreakViewModel] and renders content accordingly:
+ * - Shows a loading indicator while data is loading.
+ * - Displays streak details and a gauge chart on success.
+ * - Shows an error message if loading fails.
+ *
+ * @param viewModel The [StreakViewModel] instance to observe streak data state.
+ */
 @Composable
 fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
     val context = LocalContext.current
@@ -148,7 +157,15 @@ fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
     }
 }
 
-
+/**
+ * Shows a circular progress arc representing the current winning streak.
+ *
+ * The arc animates from 0 to the proportion of the streak relative to [maxStreak].
+ *
+ * @param modifier Modifier to be applied to the layout.
+ * @param streak Current winning streak count.
+ * @param maxStreak Maximum possible streak used to calculate progress arc.
+ */
 @Composable
 fun StreakProgress(
     modifier: Modifier = Modifier,

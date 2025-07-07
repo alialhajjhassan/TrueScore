@@ -16,8 +16,14 @@ import androidx.compose.ui.platform.LocalContext
 import org.example.truescore.R
 import org.example.truescore.data.model.Team
 
-//
-
+/**
+ * Composable che mostra una barra di ricerca per squadre con suggerimenti dropdown.
+ *
+ * @param searchQuery Il testo attualmente inserito nella barra di ricerca.
+ * @param searchResults La lista delle squadre filtrate in base alla query.
+ * @param onQueryChange Callback chiamata quando cambia il testo di ricerca.
+ * @param onTeamSelected Callback chiamata quando una squadra viene selezionata dal dropdown.
+ */
 @Composable
 fun TeamSearchBar(
     searchQuery: String,
@@ -58,64 +64,3 @@ fun TeamSearchBar(
     }
 }
 
-//
-//@Composable
-//fun TeamSearchBar(
-//    searchQuery: String,
-//    searchResults: List<Team>,
-//    onQueryChange: (String) -> Unit,
-//    onTeamSelected: (Team) -> Unit
-//) {
-//    var expanded by remember { mutableStateOf(false) }
-//
-//    Column(modifier = Modifier.fillMaxWidth()) {
-//        OutlinedTextField(
-//            value = searchQuery,
-//            onValueChange = {
-//                onQueryChange(it)
-//                expanded = true
-//            },
-//            leadingIcon = {
-//                Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.primary)
-//            },
-//            label = { Text("Search teams") },
-//            shape = RoundedCornerShape(16.dp),
-//            colors = OutlinedTextFieldDefaults.colors(
-//                focusedBorderColor = MaterialTheme.colorScheme.primary,
-//                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-//                cursorColor = MaterialTheme.colorScheme.primary
-//            ),
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(8.dp)
-//        )
-//
-//        AnimatedVisibility(
-//            visible = expanded && searchResults.isNotEmpty(),
-//            enter = expandVertically() + fadeIn(),
-//            exit =
-//                shrinkVertically() + fadeOut()
-//        ) {
-//            Surface(
-//                tonalElevation = 4.dp,
-//                shape = RoundedCornerShape(12.dp),
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .padding(horizontal = 8.dp)
-//            ) {
-//                Column {
-//                    searchResults.forEach { team ->
-//                        DropdownMenuItem(
-//                            text = { Text(team.teamName) },
-//                            onClick = {
-//                                onTeamSelected(team)
-//                                onQueryChange("")
-//                                expanded = false
-//                            }
-//                        )
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}

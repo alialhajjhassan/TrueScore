@@ -46,6 +46,18 @@ import org.example.truescore.utils.handleSignInResult
 import org.example.truescore.utils.isNetworkAvailable
 
 
+/**
+ * Composable function that displays the login screen with Google Sign-In integration.
+ *
+ * This screen shows a background image with a green overlay and a card at the bottom
+ * containing a welcome message and a button to sign in with Google.
+ *
+ * When the login button is clicked, the network connectivity is checked. If the internet
+ * connection is available, it triggers the Google Sign-In flow. Upon successful login,
+ * it saves the user info via [LoginViewModel] and invokes [onLoginSuccess].
+ *
+ * @param onLoginSuccess Callback invoked when the user successfully logs in.
+ */
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
     val context = LocalContext.current

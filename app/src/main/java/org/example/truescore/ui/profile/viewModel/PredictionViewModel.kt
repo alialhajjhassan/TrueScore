@@ -23,17 +23,31 @@ class PredictionViewModel @Inject constructor(
     @Named(USER_EMAIL) private val currentUserEmail: String
 ) : ViewModel() {
 
+    /**
+     * State of the predictions grouped by league, exposed as a [StateFlow].
+     * It can be [MatchUiState.Loading], [MatchUiState.Success] with data, or [MatchUiState.Error] in case of an error.
+     */
     private val _groupedPredictions =
         MutableStateFlow<MatchUiState<List<LeagueGroupPrediction>>>(MatchUiState.Loading)
     val groupedPredictions: StateFlow<MatchUiState<List<LeagueGroupPrediction>>> =
         _groupedPredictions.asStateFlow()
 
     init {
+        // Se l’email dell’utente corrente è vuota, imposta lo stato di errore
         if (currentUserEmail.isBlank()) {
             _groupedPredictions.value = MatchUiState.Error("Utente non loggato.")
         }
     }
 
+    /**
+     * Loads match predictions grouped by league for the specified date.
+     *
+     * Emits a loading state, then observes the predictions flow from the repository.
+     * On success, groups the data by league and updates the state with [MatchUiState.Success].
+     * On error, emits [MatchUiState.Error] with the error message.
+     *
+     * @param date The date for which to load predictions, in the format expected by the repository.
+     */
     fun loadGroupedPredictions(date: String) {
         viewModelScope.launch {
             _groupedPredictions.value = MatchUiState.Loading

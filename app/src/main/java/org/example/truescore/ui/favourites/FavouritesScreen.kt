@@ -43,6 +43,16 @@ import org.example.truescore.ui.theme.SpecificSpacing
 import org.example.truescore.ui.theme.Weight
 import java.time.LocalDate
 
+
+/**
+ * Schermata dei team preferiti.
+ *
+ * Consente di cercare team, aggiungerli/rimuoverli dai preferiti e visualizzare
+ * le partite future dei team preferiti nella data selezionata.
+ *
+ * @param selectedDate Data per cui caricare le partite.
+ * @param viewModel ViewModel iniettato via Hilt, gestisce lo stato e le interazioni.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavouritesScreen(selectedDate: LocalDate
