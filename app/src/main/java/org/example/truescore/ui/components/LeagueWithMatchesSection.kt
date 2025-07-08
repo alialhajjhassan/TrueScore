@@ -36,6 +36,7 @@ import org.example.truescore.data.model.League
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.theme.Spacing
 import org.example.truescore.ui.theme.SpecificSpacing
+import java.time.LocalDate
 
 
 /**
@@ -158,7 +159,8 @@ fun LeagueWithMatchesSection(
                                 onBetSelected = { option ->
                                     onBetSelected(match, option)
                                 },
-                                alreadyPlacedBets = alreadyPlacedBets
+                                alreadyPlacedBets = alreadyPlacedBets,
+                                alwaysDisabled = LocalDate.parse(selectedDate).isBefore(LocalDate.now())
                             )
                         }
                     }

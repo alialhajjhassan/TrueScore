@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -163,31 +164,15 @@ fun ExpandableMatchCard(
 
                             // Team names (LEFT COLUMN)
                             Column(modifier = Modifier.weight(1f)) {
-                                Row {
-                                    Image(
-                                        painter = rememberAsyncImagePainter(model = match.logoHome),
-                                        contentDescription = match.homeTeam,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(Spacing.small))
-                                    Text(
-                                        text = homeTeam,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(Spacing.extraSmall))
-                                Row {
-                                    Image(
-                                        painter = rememberAsyncImagePainter(model = match.logoAway),
-                                        contentDescription = match.homeTeam,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(Spacing.small))
-                                    Text(
-                                        text = awayTeam,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                Text(
+                                    text = homeTeam,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.width(Spacing.small))
+                                Text(
+                                    text = awayTeam,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                             }
 
                             // Scores column (FIXED 15.dp before icon)
@@ -215,30 +200,26 @@ fun ExpandableMatchCard(
                                 Spacer(modifier = Modifier.width(15.dp))
                             }
 
-                            // ✓ or ✗ icon
-                            if (match.match.result != null) {
-                                val correct = when (match.match.result) {
-                                    "ONE" -> match.selected == BetOption.ONE
-                                    "TWO" -> match.selected == BetOption.TWO
-                                    "X" -> match.selected == BetOption.X
-                                    else -> null
+                            if("FT" == match.match.status) {
+                                var icon:  ImageVector
+                                var iconTint: Color
+                                // ✓ or ✗ icon
+                                if(match.result == match.selected.name) {
+                                    icon = Icons.Default.Check;
+                                    iconTint = extendedColors.success
+                                } else {
+                                    icon = Icons.Default.Close
+                                    iconTint = extendedColors.warning
                                 }
 
-                                correct?.let { isCorrect ->
-                                    val icon =
-                                        if (isCorrect) Icons.Default.Check else Icons.Default.Close
-                                    val iconTint =
-                                        if (isCorrect) extendedColors.success else extendedColors.warning
-
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = if (isCorrect) "Corretta" else "Errata",
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .align(Alignment.CenterVertically),
-                                        tint = iconTint
-                                    )
-                                }
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = "",
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .align(Alignment.CenterVertically),
+                                    tint = iconTint
+                                )
                             }
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -257,19 +238,16 @@ fun ExpandableMatchCard(
                                 BetOption.ONE -> "1"
                                 BetOption.TWO -> "2"
                                 BetOption.X -> "X"
-                                else -> null
                             }
 
-                            predictionLabel?.let { label ->
-                                Text(
-                                    text = label,
-                                    modifier = Modifier
-                                        .align(Alignment.CenterVertically)
-                                        .padding(start = 8.dp),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = predictionLabel,
+                                modifier = Modifier
+                                    .align(Alignment.CenterVertically)
+                                    .padding(start = 8.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
 
                     }

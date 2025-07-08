@@ -24,6 +24,7 @@ data class MatchPrediction(
     val leagueName: String = "",
     val match: MatchPredictionInfo,
     val selected: BetOption,
+    val result: String = "",
     val time: String = "",
     val logoHome: String = "",
     val logoAway: String = ""

@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.composecharts.features.charts.gauge_chart.GaugeChartScreen
-import com.google.firebase.auth.FirebaseAuth
 import org.example.truescore.R
 import org.example.truescore.domain.state.MatchUiState
 import org.example.truescore.ui.theme.FontSize
@@ -82,7 +81,7 @@ fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(top = Spacing.extraLarge,start =Spacing.medium)
+                    modifier = Modifier.padding(top = Spacing.extraLarge, start = Spacing.medium)
                 ) {
                     StreakProgress(streak = streakData.winningStreak)
 
@@ -100,50 +99,58 @@ fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
                         )
                         Spacer(modifier = Modifier.width(Spacing.small))
                         Text(
-                            text = context.getString(R.string.best_winning_streak_title, streakData.bestWinningStreak),
+                            text = context.getString(
+                                R.string.best_winning_streak_title,
+                                streakData.bestWinningStreak
+                            ),
                             style = MaterialTheme.typography.titleLarge,
                             fontSize = FontSize.extraLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
 
-                    Divider(
+                    HorizontalDivider(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = Spacing.large, horizontal = Spacing.small),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        thickness = SpecificSpacing.ultraSmall
+                        thickness = SpecificSpacing.ultraSmall,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
 
-                    if (streakData.bestDate.isNotBlank()) {
-                        Column(
-                            horizontalAlignment = Alignment.Start,
-                            modifier = Modifier.padding(vertical = Spacing.small)
-                        ) {
-                            Text(
-                                text = context.getString(R.string.best_day_winning_bet, streakData.bestDate),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontSize = FontSize.extraLarge,
-                                modifier = Modifier.padding(bottom = SpecificSpacing.smallMedium),
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
 
-                            Text(
-                                text = context.getString(R.string.games_won_format, streakData.winningBets, streakData.totalMatchesBet),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontSize = FontSize.extraLarge,
-                                modifier = Modifier.padding(bottom = Spacing.large)
-                            )
+                    Column(
+                        horizontalAlignment = Alignment.Start,
+                        modifier = Modifier.padding(vertical = Spacing.small)
+                    ) {
+                        Text(
+                            text = context.getString(
+                                R.string.best_day_winning_bet,
+                                streakData.bestDate
+                            ),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontSize = FontSize.extraLarge,
+                            modifier = Modifier.padding(bottom = SpecificSpacing.smallMedium),
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
 
-                            GaugeChartScreen(
-                                percentage.toInt(),
-                                context.getString(R.string.games_won_percent),
-                            )
-                        }
+                        Text(
+                            text = context.getString(
+                                R.string.games_won_format,
+                                streakData.winningBets,
+                                streakData.totalMatchesBet
+                            ),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = FontSize.extraLarge,
+                            modifier = Modifier.padding(bottom = Spacing.large)
+                        )
+
+                        GaugeChartScreen(
+                            percentage.toInt(),
+                            context.getString(R.string.games_won_percent),
+                        )
                     }
-
 
 
                 }
@@ -151,7 +158,10 @@ fun StreakScreen(viewModel: StreakViewModel = hiltViewModel()) {
 
             is MatchUiState.Error -> {
                 val message = (uiState as MatchUiState.Error).message
-                Text(context.getString(R.string.error_prefix, message), color = MaterialTheme.colorScheme.error)
+                Text(
+                    context.getString(R.string.error_prefix, message),
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }
@@ -172,7 +182,7 @@ fun StreakProgress(
     streak: Int,
     maxStreak: Int = 360
 ) {
-    val context= LocalContext.current
+    val context = LocalContext.current
     val targetSweepAngle = (streak.toFloat() / maxStreak.coerceAtLeast(1)) * 300f
 
 

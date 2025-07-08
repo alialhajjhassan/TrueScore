@@ -49,6 +49,11 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
                             val leagueName = doc.getString("leagueName") ?: ""
                             val selectedStr = doc.getString("selected") ?: ""
                             val selected = BetOption.valueOf(selectedStr)
+                            val resultStr = doc.getString("result") ?: ""
+                            var result = ""
+                            if(!resultStr.isEmpty()){
+                                result = resultStr
+                            }
                             val matchId = doc.getString("matchId") ?: ""
 
                             val homeTeam: Team? = getTeamByAbbreviation(homeTeamAbbr)
@@ -64,6 +69,7 @@ class CloudProfileRepository @Inject constructor(private val firestore: Firebase
                                 leagueName = leagueName,
                                 match = matchPrediction,
                                 selected = selected,
+                                result = result,
                                 time = time,
                                 logoHome = homeTeam?.teamIcon ?: awayTeam?.teamIcon ?: "",
                                 logoAway = awayTeam?.teamIcon ?: homeTeam?.teamIcon ?: ""
